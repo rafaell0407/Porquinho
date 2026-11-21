@@ -47,6 +47,23 @@ class AppLockController {
     return ok;
   }
 
+  /// Convite do primeiro login: só se o aparelho tem biometria cadastrada, o
+  /// bloqueio está desligado e o usuário ainda não respondeu.
+  Future<bool> shouldOfferBiometric() async {
+    if (await _service.isEnabled() || await _service.offerAnswered()) {
+      return false;
+    }
+    return _biometric.isAvailable();
+  }
+
+  /// Ativa PIN + biometria juntos. `false` se a biometria não foi confirmada
+  /// (nada é ativado).
+  Future<bool> enableWithBiometric(String pin) async {
+    if (!await _biometric.authenticate('Ativar a biometria')) return false;
+    await _service.enable(pin, biometric: true);
+    return true;
+  }
+
   /// Logout: descarta o PIN junto com os dados locais.
   Future<void> clear() async {
     await _service.clear();

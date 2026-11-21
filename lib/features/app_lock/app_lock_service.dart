@@ -68,6 +68,7 @@ class AppLockService {
        _random = random ?? Random.secure();
 
   static const entryName = 'porquinho.app_lock';
+  static const offerEntryName = 'porquinho.app_lock_offer';
   static const pinLength = 6;
   static const freeAttempts = 5;
   static const delays = [
@@ -176,6 +177,16 @@ class AppLockService {
     return check;
   }
 
+  /// Se o convite para ativar a biometria já foi respondido neste aparelho.
+  Future<bool> offerAnswered() async =>
+      await _store.read(offerEntryName) != null;
+
+  Future<void> markOfferAnswered() => _store.write(offerEntryName, '1');
+
   /// Remove a configuração sem pedir PIN (logout: os dados locais são apagados).
-  Future<void> clear() => _store.delete(entryName);
+  /// O convite da biometria volta a valer no próximo primeiro login.
+  Future<void> clear() async {
+    await _store.delete(entryName);
+    await _store.delete(offerEntryName);
+  }
 }

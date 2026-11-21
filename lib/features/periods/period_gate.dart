@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../categories/category_providers.dart';
+import '../app_lock/biometric_offer.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../recurrence/recurrence_providers.dart';
 import 'period_providers.dart';
@@ -44,7 +45,7 @@ class PeriodGate extends ConsumerWidget {
         }
         // Gera as ocorrências recorrentes devidas ao abrir (RN038).
         ref.watch(recurrenceGenerationProvider);
-        return child;
+        return BiometricOffer(child: child);
       },
     );
   }

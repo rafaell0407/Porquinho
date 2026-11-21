@@ -43,7 +43,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
   Future<void> _activate() async {
     final pins = await showDialog<List<String>>(
       context: context,
-      builder: (_) => const _PinDialog(
+      builder: (_) => const PinDialog(
         title: 'Criar PIN',
         fields: ['Novo PIN (6 dígitos)', 'Repita o PIN'],
         mustMatch: true,
@@ -59,7 +59,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
   Future<void> _change() async {
     final pins = await showDialog<List<String>>(
       context: context,
-      builder: (_) => const _PinDialog(
+      builder: (_) => const PinDialog(
         title: 'Alterar PIN',
         fields: ['PIN atual', 'Novo PIN (6 dígitos)', 'Repita o novo PIN'],
         mustMatch: true,
@@ -77,7 +77,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     final pins = await showDialog<List<String>>(
       context: context,
       builder: (_) =>
-          const _PinDialog(title: 'Desativar bloqueio', fields: ['PIN atual']),
+          const PinDialog(title: 'Desativar bloqueio', fields: ['PIN atual']),
     );
     if (pins == null) return;
     final check = await ref
@@ -147,8 +147,9 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
   }
 }
 
-class _PinDialog extends StatefulWidget {
-  const _PinDialog({
+class PinDialog extends StatefulWidget {
+  const PinDialog({
+    super.key,
     required this.title,
     required this.fields,
     this.mustMatch = false,
@@ -161,10 +162,10 @@ class _PinDialog extends StatefulWidget {
   final bool mustMatch;
 
   @override
-  State<_PinDialog> createState() => _PinDialogState();
+  State<PinDialog> createState() => PinDialogState();
 }
 
-class _PinDialogState extends State<_PinDialog> {
+class PinDialogState extends State<PinDialog> {
   late final _controllers = [
     for (final _ in widget.fields) TextEditingController(),
   ];

@@ -134,6 +134,59 @@ void main() {
     });
   });
 
+  group('convite da biometria (primeiro login)', () {
+    test(
+      'oferece só com biometria disponível, sem bloqueio e sem resposta',
+      () async {
+        expect(
+          await AppLockController(service, _Bio()).shouldOfferBiometric(),
+          isTrue,
+        );
+        expect(
+          await AppLockController(
+            service,
+            _Bio(available: false),
+          ).shouldOfferBiometric(),
+          isFalse,
+        );
+        await service.markOfferAnswered();
+        expect(
+          await AppLockController(service, _Bio()).shouldOfferBiometric(),
+          isFalse,
+        );
+      },
+    );
+
+    test('não oferece com o bloqueio já ativo', () async {
+      await service.enable('123456', biometric: false);
+      expect(
+        await AppLockController(service, _Bio()).shouldOfferBiometric(),
+        isFalse,
+      );
+    });
+
+    test(
+      'ativar cria PIN e biometria; sem confirmar, nada é ativado',
+      () async {
+        final ok = AppLockController(service, _Bio());
+        expect(await ok.enableWithBiometric('123456'), isTrue);
+        expect(await service.isEnabled(), isTrue);
+        expect(await service.biometricEnabled(), isTrue);
+        await service.clear();
+
+        final recusa = AppLockController(service, _Bio(accepts: false));
+        expect(await recusa.enableWithBiometric('123456'), isFalse);
+        expect(await service.isEnabled(), isFalse);
+      },
+    );
+
+    test('logout devolve o convite para o próximo primeiro login', () async {
+      await service.markOfferAnswered();
+      await service.clear();
+      expect(await service.offerAnswered(), isFalse);
+    });
+  });
+
   group('AppLockController', () {
     test('desativado: não bloqueia', () async {
       final c = AppLockController(service, _Bio());
