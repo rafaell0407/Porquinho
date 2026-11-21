@@ -49,7 +49,7 @@ Nova dependência: avaliar manutenção, licença, segurança e custo antes.
 - Isolamento por usuário: RLS + filtro `auth.uid()` em toda RPC (`SECURITY DEFINER`, dono `postgres`, `search_path` vazio, `EXECUTE` só para `authenticated`; nada para `anon`). Teste de catálogo e teste A×B cobrem isso.
 - Banco local cifrado; backup automático do Android desligado (`allowBackup=false`). Banco ilegível: arquivo guardado, dados baixados de novo, aviso ao usuário (perde só o não sincronizado — D9).
 - PIN de 6 dígitos (PBKDF2-HMAC-SHA256), biometria como atalho, espera crescente após 5 erros; pedido só ao abrir o app do zero; removido no logout.
-- Logout com operações pendentes é bloqueado com aviso. Exclusão de conta: fila vazia, dupla confirmação, RPC `delete_my_account`, registro mínimo em `deleted_accounts`.
+- Logout com operações pendentes avisa e pede confirmação ("Sair mesmo assim" apaga as pendências do aparelho; decisão D31, 21/11/2026). Exclusão de conta: fila vazia, dupla confirmação, RPC `delete_my_account`, registro mínimo em `deleted_accounts`.
 - Sem segredos no repositório; `service_role` só no servidor. Logs sem valores financeiros.
 
 ## 6. Datas e dinheiro

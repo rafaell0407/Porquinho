@@ -55,6 +55,6 @@ Padrão por módulo: `*_models` · `*_repository` (interface) · `local_*` (Drif
 
 ## Fora de `lib/`
 - `supabase/migrations/` (28) e `supabase/tests/` — ver `banco_de_dados.md`.
-- `tooling/`: `a_vista_ou_parcelado_referencia.py` (referência independente → `test/fixtures/cash_or_installments_cases.json`), `test_postgres_schema.ps1`, `test_integration_local.ps1`, `test_integration_homolog.ps1`, `build_release.ps1`.
+- `tooling/`: `a_vista_ou_parcelado_referencia.py` (referência independente → `test/fixtures/cash_or_installments_cases.json`), `test_postgres_schema.ps1`, `test_integration_local.ps1`, `test_integration_homolog.ps1` (ambos com `-Grupo todos|leves|pesados`; grupos em `integration_groups.ps1`), roteiro manual de sincronização em `docs/roteiro_sync_e2e.md`, `build_release.ps1`.
 - `env/*.example.json` (config por ambiente), `drift_schemas/` (snapshots), `web/excluir-conta.html`.
 - `assets/fonts/inter/`: fonte Inter (licença OFL em `OFL-LICENSE.txt`), embutida no app.

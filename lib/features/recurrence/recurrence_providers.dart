@@ -9,6 +9,7 @@ import '../entries/entry_providers.dart';
 import '../investments/investment_providers.dart';
 import '../periods/period_navigation.dart';
 import '../periods/period_providers.dart';
+import '../sync/sync_providers.dart';
 import 'local_recurrence_repository.dart';
 import 'recurrence_models.dart';
 import 'recurrence_repository.dart';
@@ -43,6 +44,7 @@ final recurrenceServiceProvider = FutureProvider<RecurrenceService>((
 final recurringTemplatesProvider = FutureProvider<List<RecurringTemplate>>((
   ref,
 ) async {
+  reloadAfterSync(ref);
   final service = await ref.watch(recurrenceServiceProvider.future);
   return service.templates();
 });

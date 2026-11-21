@@ -1,6 +1,6 @@
 # Pendências, ajustes e melhorias — Norte
 
-Lista-mestra única do que falta. **Atualizado em:** 21/11/2026 (A8 validado pelo responsável e registrado em `entregas_fase8.md` §9; T16 resolvido: teste desatualizado, registrado em `entregas_fase8.md` §9; T7 e A10 validados pelo responsável e registrados em `entregas_fase8.md` §9; T8 e T9 validados e registrados em `entregas_fase8.md` §9; A4 validado pelo responsável e registrado em `entregas_fase8.md` §9; antes, R1 validado e registrado em `entregas_fase8.md` §9; T15 corrigido e validado; T7 reduzido ao que falta e A9 registrado após testes de borda de período e conferência no emulador; T13 removido: tempo da lista aceito pelo responsável; T6 e T12 validados e registrados em `entregas_fase8.md` §9; resto era o T14, concluído em 21/11/2026. Antes, limpeza: planos P, GF, RL, IM, X, AT e T10 concluídos foram registrados em `entregas_fase8.md` §9).
+Lista-mestra única do que falta. **Atualizado em:** 21/11/2026 (T11 feito e T4/78 executados no Supabase local, aguardando validação e rodada em homologação; D31 decidida (manter aviso com confirmação); antes, A8 validado pelo responsável e registrado em `entregas_fase8.md` §9; T16 resolvido: teste desatualizado, registrado em `entregas_fase8.md` §9; T7 e A10 validados pelo responsável e registrados em `entregas_fase8.md` §9; T8 e T9 validados e registrados em `entregas_fase8.md` §9; A4 validado pelo responsável e registrado em `entregas_fase8.md` §9; antes, R1 validado e registrado em `entregas_fase8.md` §9; T15 corrigido e validado; T7 reduzido ao que falta e A9 registrado após testes de borda de período e conferência no emulador; T13 removido: tempo da lista aceito pelo responsável; T6 e T12 validados e registrados em `entregas_fase8.md` §9; resto era o T14, concluído em 21/11/2026. Antes, limpeza: planos P, GF, RL, IM, X, AT e T10 concluídos foram registrados em `entregas_fase8.md` §9).
 Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e registrar na entrega da fase. Achou algo fora da entrega em curso → registrar aqui, não resolver sozinho. Melhorias (M) só com aprovação.
 
 ## D — Decisões abertas (responsável)
@@ -15,7 +15,7 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 - R6: Buscar o nome "Norte" no INPI antes de publicar nas lojas e, se possível, consultar advogado de propriedade intelectual.
 
 ## E — Entregas restantes da Fase 8 (detalhe em `entregas_fase8.md`)
-- 75 (final): depende de D1 · 77 backup · 78 regressão Android/Web (incluir no navegador as telas novas: Relatórios, Importação, Apagar todos — resto do T9) · 79 produção + SMTP (D5) + monitoramento (tratamento global de erros já feito) · 80 publicação Web (a política de privacidade, D12, deve informar a guarda de 12 meses dos apagados e da auditoria e o prazo dos backups da Entrega 77 — antigo X-H) · 81 publicação Android · 82 fechamento.
+- 75 (final): depende de D1 · 77 backup · 78 regressão Android/Web validada em 21/11/2026 (registro em `entregas_fase8.md` §8) · 79 produção + SMTP (D5) + monitoramento (tratamento global de erros já feito) · 80 publicação Web (a política de privacidade, D12, deve informar a guarda de 12 meses dos apagados e da auditoria e o prazo dos backups da Entrega 77 — antigo X-H) · 81 publicação Android · 82 fechamento.
 
 ## T — Pendências técnicas
 | ID | Item |
@@ -23,8 +23,6 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 | T1 | Processo de promoção homologação → produção; validar grants/RLS/ownership em produção |
 | T2 | Backup (Entrega 77): material pronto e ensaiado no Supabase local (`docs/backup.md`). Falta o responsável montar o repositório privado e os segredos e rodar a 1ª vez contra produção |
 | T3 | Observabilidade. Vector do Supabase local reinicia em loop (diagnosticado em 20/11/2026): tenta ler o Docker por TCP `:2375` em IPv6 e recebe "Network unreachable"; é limitação do ambiente Docker/Windows, sem efeito no app (só a tela de Logs do Studio local fica vazia). Aceito; não afeta a produção. Monitoramento de produção segue na Entrega 79 |
-| T4 | Sincronização ponta a ponta: roteiro manual e rodada contra o hospedado |
-| T11 | A suíte de integração completa em homologação roda os arquivos ao mesmo tempo; com a importação de 20 mil linhas junto, testes curtos passam de 30 s. Opção: rodar a importação e o volume separados (ou `-j 1`). Confirmado em 20/11/2026: `parity_test.dart` estourou os 5 min na rodada completa e passou isolado em 4min19 com `-Defines "--timeout=15m"` em `tooling/test_integration_homolog.ps1` |
 
 ## A — Ajustes e lacunas conhecidas (comportamento atual a corrigir ou aceito)
 | ID | Item | Situação |

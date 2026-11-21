@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/data_access.dart';
 import '../auth/auth_providers.dart';
 import '../periods/period_providers.dart';
+import '../sync/sync_providers.dart';
 import 'category_repository.dart';
 import 'category_service.dart';
 import 'local_category_repository.dart';
@@ -32,6 +33,7 @@ final categoryServiceProvider = FutureProvider<CategoryService>(
 /// Categorias e subcategorias para a tela; recarregue com `ref.invalidate`
 /// depois de gravar.
 final categoryDataProvider = FutureProvider<CategoryData>((ref) async {
+  reloadAfterSync(ref);
   final service = await ref.watch(categoryServiceProvider.future);
   return service.load();
 });

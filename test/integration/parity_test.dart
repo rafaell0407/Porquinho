@@ -174,7 +174,8 @@ void main() {
           .count();
       expect(count.count, greaterThan(500));
     },
-    timeout: const Timeout(Duration(minutes: 5)),
+    // 15 min: na homologação o envio de 1.000+ linhas leva ~4–5 min (T11).
+    timeout: const Timeout(Duration(minutes: 15)),
     skip: skip,
   );
 }

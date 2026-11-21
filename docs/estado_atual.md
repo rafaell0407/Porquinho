@@ -1,6 +1,6 @@
 # Estado atual — Norte
 
-**Atualizado em:** 19/11/2026 (T6 e T12 validados pelo responsável: desempenho com muitos dados, índice da auditoria no celular — Drift v12 — e limite de 120 s ao apagar conta; restos em `pendencias.md` T13 e T14).
+**Atualizado em:** 21/11/2026 (T11, T4 e Entrega 78 validados pelo responsável). Antes, 19/11/2026 (T6 e T12 validados pelo responsável: desempenho com muitos dados, índice da auditoria no celular — Drift v12 — e limite de 120 s ao apagar conta; restos em `pendencias.md` T13 e T14).
 
 ## Fase
 - Fases 1–7: CONCLUÍDAS e validadas (detalhe em `historico/`).
@@ -13,6 +13,13 @@
 ## T8 — paridade de BRL e datas na Web (21/11/2026) — validado pelo responsável em 21/11/2026 (registro em `entregas_fase8.md` §9; RN045 atualizada)
 - **Achado e corrigido:** na Web, valores lidos direto das tabelas acima de 2^53 centavos (≈ R$ 90 trilhões) mudavam no navegador (lista, investimentos, recorrências, exportação, conflitos). Agora chegam em texto, exatos. Totais e dinheiro livre já eram exatos (servidor soma e devolve texto). Datas não dependem do fuso do navegador.
 - **Testes:** `tooling/test_web_parity.ps1` passando no Chrome contra o Supabase local; suíte Web (`tooling/test_web.ps1`) 56 arquivos, 1.337 passando; no celular/VM 1.307 passando nas partes afetadas; `flutter analyze` sem problemas. Detalhe em `pendencias.md` T8.
+
+## T11, T4 e Entrega 78 (21/11/2026) — validados pelo responsável em 21/11/2026
+Autorizadas em sequência pelo responsável, validação no fim.
+- **T11:** a suíte de integração roda em dois grupos (`tooling/integration_groups.ps1`, usado por `test_integration_local.ps1` e `test_integration_homolog.ps1`, opção `-Grupo todos|leves|pesados`): leves em paralelo, depois importação, paridade e volume um por vez. Local: 44 passando. Falta a rodada em homologação (chave secreta do responsável).
+- **T4:** roteiro `docs/roteiro_sync_e2e.md`, executado no Supabase local com emulador e Chrome (blocos A–F). Rodada em homologação feita em 21/11/2026, tudo certo.
+- **Defeito corrigido:** dados vindos de outro aparelho não apareciam na tela até gravar algo ou reabrir o app; agora a tela relê ao fim de cada sincronização completa, sem piscar.
+- **78:** regressão automática e roteiro local feitos (detalhe em `entregas_fase8.md` §8). Homologação feita (T4 e T11 passaram; RN043 medida, celular dentro das metas). Firefox testado pelo responsável em 21/11/2026, tudo certo. Biometria testada em aparelho físico pelo responsável em 21/11/2026, funcionou. Alertas das 9h já conferidos em aparelho físico pelo responsável, funcionou. Validada pelo responsável em 21/11/2026. Decisão D31: sair com pendências avisa e pede confirmação (documentação corrigida).
 
 ## T7 e T9 (21/11/2026) — T7 e A10 validados pelo responsável em 21/11/2026; T9 validado pelo responsável em 21/11/2026
 - **T7 concluído e validado:** no emulador, com conta de teste local em ciclo dia 31 e 12 meses de lançamentos nos dias 29–31, os cinco relatórios e a tela completa do relatório 4 batem com o servidor em todos os períodos. Os alertas agendados no aparelho batem com a RN018/RN041. Achado A10: o percentual dos relatórios 1 e 2 era cortado. O responsável decidiu arredondar e isso já foi feito (88,79% → 88,8%), com testes passando. Registro em `entregas_fase8.md` §9.

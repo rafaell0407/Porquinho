@@ -5,6 +5,7 @@ import '../../core/data_access.dart';
 import '../auth/auth_providers.dart';
 import '../periods/period_navigation.dart';
 import '../periods/period_providers.dart';
+import '../sync/sync_providers.dart';
 import 'investment_models.dart';
 import 'investment_recurrence_repository.dart';
 import 'investment_recurrence_service.dart';
@@ -77,6 +78,7 @@ final investmentRecurrenceServiceProvider =
 final investmentTemplatesProvider = FutureProvider<List<InvestmentTemplate>>((
   ref,
 ) async {
+  reloadAfterSync(ref);
   final service = await ref.watch(investmentRecurrenceServiceProvider.future);
   return service.templates();
 });

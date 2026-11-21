@@ -168,6 +168,18 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
   }
 }
 
+/// Relê o provedor que chamar isto sempre que uma rodada de sincronização
+/// terminar completa (muda `lastSyncAt`). Sem isso, o que veio de outro
+/// aparelho ficava gravado no banco local mas fora da tela até gravar algo ou
+/// reabrir o app (achado da Entrega 78/T4). Usa `invalidateSelf` (atualização)
+/// e não `watch`, para a tela manter os dados atuais enquanto relê, sem
+/// piscar o indicador de carregamento a cada rodada.
+void reloadAfterSync(Ref ref) {
+  ref.listen(syncStatusProvider.select((s) => s.lastSyncAt), (previous, next) {
+    if (previous != next) ref.invalidateSelf();
+  });
+}
+
 /// `true` enquanto o aviso de banco local recuperado (D9) não foi dispensado.
 final recoveryNoticeProvider = Provider<bool>((ref) {
   ref.watch(syncStatusProvider); // reavalia a cada rodada de sincronização

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/domain/calendar_date.dart';
 import '../../core/domain/period_calendar.dart';
+import '../sync/sync_providers.dart';
 import 'period_providers.dart';
 
 /// Período exibido: sempre calculado pela configuração atual (RN002, RN036);
@@ -39,6 +40,8 @@ final periodAnchorProvider = NotifierProvider<PeriodAnchor, CalendarDate?>(
 /// Período da data escolhida (ou de hoje) pela configuração atual; `null`
 /// antes do primeiro acesso.
 final selectedPeriodProvider = FutureProvider<PeriodView?>((ref) async {
+  // Lançamentos, totais e relatórios dependem deste: relê tudo após baixar.
+  reloadAfterSync(ref);
   final today = ref.watch(userClockProvider).today();
   final anchor = ref.watch(periodAnchorProvider) ?? today;
   final service = await ref.watch(periodServiceProvider.future);
