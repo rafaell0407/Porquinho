@@ -6,8 +6,7 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 ## D — Decisões abertas (responsável)
 | ID | Assunto | Situação |
 |---|---|---|
-| D1 | Nome e `applicationId` | Nome **Nordri** e `applicationId` `br.com.nordri.app` aplicados em 04/12/2026; confirmar como definitivos antes da 1ª publicação. Ícone da Web trocado em 04/12/2026 (aguarda validação). Domínio `nordri.com.br` registrado no Registro.br em 04/12/2026, aguardando validação do registro; ativar 2FA e renovação automática. |
-| D5 | E-mail Resend / SMTP | Aprovado 12/11/2026; configurar na Entrega 79. Domínio `nordri.com.br` aguardando validação no Registro.br; depois, cadastrar no Resend e colar os registros DNS (SPF, DKIM) na zona. |
+| D5 | E-mail Resend / SMTP | Aprovado 12/11/2026; configurar na Entrega 79. Domínio `nordri.com.br`: DNS no Registro.br e Resend verificados em 04/12/2026; SMTP próprio ligado e validado na homologação (e-mail de recuperação de senha chegou, link abriu o app). Modelos de e-mail em português na homologação (05/12/2026). Falta repetir SMTP e modelos no Supabase de produção (por último). |
 
 ## R — Ações do responsável
 - R2: Autorização dada em 21/11/2026 para usar o Supabase gerenciado nas próximas etapas (Entregas 77–79). Falta o responsável fornecer as referências (projeto de produção, URL, chaves por canal seguro, nunca no repositório). Ações irreversíveis ou em produção (`db push`, restauração, apagar dados) continuam sendo confirmadas antes.
@@ -17,7 +16,7 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 - R6: Buscar o nome "Nordri" (decidido em 04/12/2026, substitui "Norte") no INPI antes de publicar nas lojas e, se possível, consultar advogado de propriedade intelectual.
 
 ## E — Entregas restantes da Fase 8 (detalhe em `entregas_fase8.md`)
-- 75 (final): depende de D1 · 77 backup · 78 regressão Android/Web validada em 21/11/2026 (registro em `entregas_fase8.md` §8) · 79 produção + SMTP (D5) + monitoramento (tratamento global de erros já feito) · 80 publicação Web (a política de privacidade, D12, deve informar a guarda de 12 meses dos apagados e da auditoria e o prazo dos backups da Entrega 77 — antigo X-H) · 81 publicação Android · 82 fechamento.
+- 75 (final): D1 fechada em 05/12/2026; falta a chave de upload (R8) e o primeiro build real de loja · 77 backup · 78 regressão Android/Web validada em 21/11/2026 (registro em `entregas_fase8.md` §8) · 79 produção + SMTP (D5) + monitoramento (tratamento global de erros já feito) · 80 publicação Web (a política de privacidade, D12, deve informar a guarda de 12 meses dos apagados e da auditoria e o prazo dos backups da Entrega 77 — antigo X-H) · 81 publicação Android · 82 fechamento.
 
 ## T — Pendências técnicas
 | ID | Item |
@@ -35,6 +34,7 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 | A5 | Renomeação Porquinho → Norte: pacote Dart, nomes internos e `drift_schemas/porquinho/` mantidos por compatibilidade | Aceito |
 | A6 | Contrato Web × celular só define porta de gravação e modo (`core/data_access.dart`) | Aceito |
 | A7 | Ferramentas: a área "Em destaque" está pronta e testada só com ferramenta de teste (nenhuma ferramenta real em destaque) — antigo F3 | Aceito |
+| A12 | Cadastro com e-mail já existente: o Supabase não revela se a conta existe e não envia e-mail; a mensagem pós-cadastro explica (spam, entrar ou "Esqueci minha senha"). Sem botão de reenviar | Aceito (05/12/2026) |
 | A11 | Gestão de faturas (27/11/2026): (a) cobrança de assinatura removida não pode ser restaurada pela tela; (b) pela regra §7, com a fatura anterior paga antes do vencimento, a próxima só recebe assinaturas depois desse vencimento | Aberto — decisão do responsável |
 
 ## M — Melhorias futuras (fora do MVP; não implementar sem aprovação)
