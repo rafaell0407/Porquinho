@@ -131,7 +131,7 @@ Responder: **"do dinheiro que separei para pagar os cartões, quanto já está c
 - **Faturas:** lista por vencimento, a mais próxima primeiro: "Cartão · vence dd/mm · R$ valor · pendente/vencida", botão **Pagar**. Ao tocar: itens, valor informado (editar/apagar), datas (corrigir), aviso de valor informado menor que os itens. Seção recolhida **Pagas**.
 - **Botão +:** Compra parcelada, Assinatura, Cartão. Listas de cartões, compras e assinaturas para editar/apagar.
 - Sem nenhum cartão: estado vazio convidando a cadastrar o primeiro.
-- Visual do Norte (Menta + Inter, claro e escuro, cartões).
+- Visual do Nordri (Menta + Inter, claro e escuro, cartões).
 
 ## 12. Dados e sincronização
 - Android: funciona sem conexão e sincroniza depois; Web: somente online. Dados isolados por usuário (RLS no servidor).

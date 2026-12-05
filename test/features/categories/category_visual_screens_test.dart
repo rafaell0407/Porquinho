@@ -16,7 +16,7 @@ import 'package:porquinho/features/categories/category_service.dart';
 import 'package:porquinho/features/categories/local_category_repository.dart';
 import 'package:porquinho/features/sync/local_change_recorder.dart';
 
-/// Telas de categoria com o tema do Norte, claro e escuro, num celular
+/// Telas de categoria com o tema do Nordri, claro e escuro, num celular
 /// pequeno (360x640): nada pode estourar a tela nem dar erro de layout.
 void main() {
   late PorquinhoDatabase db;

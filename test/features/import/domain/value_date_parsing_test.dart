@@ -68,7 +68,7 @@ void main() {
       );
     });
 
-    test('centavos do Norte exatos e sem R\$', () {
+    test('centavos do Nordri exatos e sem R\$', () {
       expect(_v('999999999', ValueFormat.centavos), BigInt.from(999999999));
       expect(parseImportValue('R\$ 10', ValueFormat.centavos).ok, isFalse);
       expect(parseImportValue('10,5', ValueFormat.centavos).ok, isFalse);

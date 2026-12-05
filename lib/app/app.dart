@@ -188,7 +188,7 @@ class PorquinhoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Norte',
+      title: 'Nordri',
       theme: NorteTheme.light(),
       darkTheme: NorteTheme.dark(),
       themeMode: ref.watch(themeModeProvider).value ?? ThemeMode.system,

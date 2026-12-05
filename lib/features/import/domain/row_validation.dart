@@ -137,7 +137,7 @@ ValidationResult validateRows(
         continue;
       }
       if (status == StatusMeaning.partial) {
-        throw const _Reject('Pagamento parcial não existe no Norte.');
+        throw const _Reject('Pagamento parcial não existe no Nordri.');
       }
 
       final warnings = <String>[];
@@ -153,7 +153,7 @@ ValidationResult validateRows(
           if (!v.ok) throw _Reject(v.error!);
           if (v.centavos!.isNegative) {
             throw const _Reject(
-              'Valor negativo. O Norte não aceita valores negativos; se o '
+              'Valor negativo. O Nordri não aceita valores negativos; se o '
               'arquivo for um extrato, ligue a regra "pelo sinal".',
             );
           }
@@ -284,7 +284,7 @@ ValidationResult validateRows(
           if (pa.centavos!.abs() != amount) {
             throw const _Reject(
               'Valor pago diferente do valor: pagamento parcial não existe '
-              'no Norte.',
+              'no Nordri.',
             );
           }
         }

@@ -214,7 +214,7 @@ void main() {
     expect(r.rows.single.warnings.single, contains('hora'));
   });
 
-  group('arquivos do Norte', () {
+  group('arquivos do Nordri', () {
     test('receitas: pendente vira só âncora; apóstrofo removido', () {
       final header = NorteFileKind.incomes.header.join(',');
       final t = _t(

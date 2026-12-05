@@ -104,7 +104,7 @@ void main() {
           'campos e botões alcançáveis', (tester) async {
         await _pump(tester, entry.value, brightness: brightness);
         expect(tester.takeException(), isNull);
-        expect(find.text('Bem-vindo ao Norte'), findsOneWidget);
+        expect(find.text('Bem-vindo ao Nordri'), findsOneWidget);
         expect(find.text('Entre na sua conta para continuar.'), findsOneWidget);
         for (final f in [
           find.widgetWithText(TextFormField, 'E-mail'),

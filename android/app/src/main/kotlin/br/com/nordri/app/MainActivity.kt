@@ -1,4 +1,4 @@
-package br.com.norte.app
+package br.com.nordri.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

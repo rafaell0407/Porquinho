@@ -306,7 +306,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _creating ? 'Crie sua conta' : 'Bem-vindo ao Norte',
+            _creating ? 'Crie sua conta' : 'Bem-vindo ao Nordri',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 26,

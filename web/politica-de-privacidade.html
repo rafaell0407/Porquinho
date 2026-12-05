@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidade — Nordri</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #222; }
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.15rem; margin-top: 2rem; }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+    .rascunho { background: #fff4e5; border-left: 4px solid #e08a00; padding: .75rem 1rem; }
+  </style>
+</head>
+<body>
+  <!-- Rascunho (decisão D12): o responsável revisa o texto antes da publicação.
+       Trocar os trechos entre [colchetes] e remover este comentário e o aviso abaixo. -->
+  <p class="rascunho"><strong>Rascunho para revisão.</strong> Os trechos entre [colchetes] precisam ser preenchidos antes da publicação. Remover este aviso ao publicar.</p>
+
+  <h1>Política de privacidade do Nordri</h1>
+  <p>Última atualização: [data da publicação].</p>
+
+  <p>O Nordri é um aplicativo de finanças pessoais (Android e Web). Esta política explica quais dados usamos, para quê, por quanto tempo os guardamos e como você pode apagá-los. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+
+  <h2>1. Quem é o responsável</h2>
+  <p>[Nome completo do responsável], [CPF/CNPJ opcional], contato: [e-mail de contato, por exemplo contato@nordri.com.br].</p>
+
+  <h2>2. Quais dados coletamos</h2>
+  <ul>
+    <li><strong>Conta:</strong> e-mail e senha (a senha é guardada de forma protegida, nunca em texto aberto). Se você entrar com o Google, recebemos o e-mail da conta Google.</li>
+    <li><strong>Dados financeiros que você mesmo cadastra:</strong> receitas, despesas, investimentos (valores, datas, descrições), categorias, recorrências, configuração de período, ferramentas escolhidas e, se usar, as informações da ferramenta Gestão de faturas.</li>
+    <li><strong>Histórico de alterações (auditoria):</strong> o que foi criado, alterado ou apagado, com valores antigo e novo, data e hora.</li>
+    <li><strong>Dados técnicos de funcionamento:</strong> identificadores da sessão e do aparelho necessários para sincronizar. Os registros de erro do app não incluem valores financeiros.</li>
+  </ul>
+  <p>Não pedimos acesso a contas bancárias, não lemos suas mensagens, contatos, fotos nem localização. Não há anúncios, não vendemos dados e não usamos ferramentas de rastreamento publicitário.</p>
+
+  <h2>3. Para que usamos</h2>
+  <ul>
+    <li>Calcular o seu dinheiro livre e os relatórios e mostrar os seus lançamentos.</li>
+    <li>Manter os seus dados sincronizados entre aparelhos e a Web.</li>
+    <li>Entrar na conta, recuperar a senha e confirmar o e-mail.</li>
+    <li>Garantir a segurança, o isolamento entre usuários e a recuperação em caso de falha (cópias de segurança).</li>
+  </ul>
+  <p>Base legal: execução do serviço que você contratou ao criar a conta (LGPD, art. 7º, V) e cumprimento de dever de segurança.</p>
+
+  <h2>4. Onde ficam os dados e quem os processa</h2>
+  <table>
+    <tr><th>Quem</th><th>Para quê</th></tr>
+    <tr><td>Supabase</td><td>Banco de dados e autenticação (servidor em [região do projeto de produção]).</td></tr>
+    <tr><td>Google</td><td>Somente se você escolher "Entrar com Google".</td></tr>
+    <tr><td>Resend</td><td>Envio dos e-mails de confirmação e de recuperação de senha.</td></tr>
+    <tr><td>GitHub</td><td>Guarda das cópias de segurança cifradas (ver item 6).</td></tr>
+    <tr><td>Cloudflare</td><td>Hospedagem da versão Web do app.</td></tr>
+  </table>
+  <p>Alguns desses serviços podem ficar fora do Brasil. Nesses casos, a transferência é necessária para prestar o serviço (LGPD, art. 33). No aparelho Android, os dados ficam também em um banco local protegido; o bloqueio por PIN ou biometria é opcional. A biometria é verificada pelo próprio Android: o Nordri não recebe nem guarda a sua digital ou o seu rosto.</p>
+  <p>A ferramenta "À vista ou parcelado" consulta a taxa de juros divulgada pelo Banco Central; essa consulta não envia dados seus.</p>
+
+  <h2>5. Por quanto tempo guardamos</h2>
+  <ul>
+    <li><strong>Seus dados:</strong> enquanto a conta existir.</li>
+    <li><strong>Lançamentos apagados:</strong> ao tocar em "Apagar", o lançamento some da sua tela e dos cálculos na hora, mas fica guardado por <strong>12 meses</strong> e depois é apagado definitivamente, no servidor e no aparelho. A ocorrência apagada de uma recorrência fica guardada enquanto a recorrência existir.</li>
+    <li><strong>Histórico de auditoria:</strong> 12 meses.</li>
+    <li><strong>Cópias de segurança:</strong> até <strong>30 dias</strong> (ver item 6).</li>
+    <li><strong>Exclusão da conta:</strong> apaga tudo na hora, exceto o identificador da conta e a data da exclusão, que guardamos apenas para que uma restauração de cópia de segurança não traga a conta de volta.</li>
+  </ul>
+
+  <h2>6. Cópias de segurança</h2>
+  <p>Uma vez por dia fazemos uma cópia do banco, cifrada, em um repositório privado do GitHub. Ela é guardada por até 30 dias e depois apagada. Quem exclui a conta sai das cópias novas imediatamente e das antigas em até 30 dias; se uma cópia precisar ser restaurada, a exclusão é refeita.</p>
+
+  <h2>7. Seus direitos</h2>
+  <p>Você pode, a qualquer momento: confirmar que tratamos seus dados, acessá-los, corrigi-los, exportá-los (Mais → Exportar dados, na versão Web), pedir a exclusão, revogar consentimentos e pedir informações sobre o compartilhamento. Para exercer algum direito, use o próprio app ou escreva para [e-mail de contato]. Respondemos em até 15 dias.</p>
+  <p>Como excluir a conta: veja <a href="excluir-conta.html">esta página</a>.</p>
+
+  <h2>8. Segurança</h2>
+  <p>Cada usuário só acessa os próprios dados (isolamento aplicado no servidor), a conexão é protegida por HTTPS, o banco local do Android é cifrado e as cópias de segurança são cifradas. Nenhum sistema é totalmente imune; em caso de incidente que possa afetar você, avisaremos você e a Autoridade Nacional de Proteção de Dados, conforme a lei.</p>
+
+  <h2>9. Crianças</h2>
+  <p>O Nordri não é voltado a menores de 18 anos.</p>
+
+  <h2>10. Mudanças nesta política</h2>
+  <p>Se esta política mudar, publicaremos a nova versão nesta página, com a data de atualização. Mudanças importantes serão avisadas no app ou por e-mail.</p>
+</body>
+</html>

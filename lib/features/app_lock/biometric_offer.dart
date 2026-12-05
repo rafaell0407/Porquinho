@@ -36,7 +36,7 @@ class _BiometricOfferState extends ConsumerState<BiometricOffer> {
           key: const Key('oferta-biometria'),
           title: const Text('Entrar com biometria?'),
           content: const Text(
-            'Você pode abrir o Norte com sua digital ou rosto. Para isso, '
+            'Você pode abrir o Nordri com sua digital ou rosto. Para isso, '
             'será criado um PIN de 6 dígitos, que fica como alternativa. '
             'Você pode mudar isso depois em Mais → Segurança.',
           ),

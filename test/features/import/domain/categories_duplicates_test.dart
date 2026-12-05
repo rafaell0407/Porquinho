@@ -155,7 +155,7 @@ void main() {
   });
 
   group('duplicidades', () {
-    test('dentro do arquivo: valores iguais e id do Norte repetido', () {
+    test('dentro do arquivo: valores iguais e id do Nordri repetido', () {
       final rows = [
         _row(2, desc: 'Luz', cat: 'Casa'),
         _row(3, desc: 'luz ', cat: 'casa'),
@@ -172,7 +172,7 @@ void main() {
       expect(byValues.rowsIgnoredOnIgnore, [3]);
     });
 
-    test('contra o banco: tipo, data e valor; id do Norte é sinal forte', () {
+    test('contra o banco: tipo, data e valor; id do Nordri é sinal forte', () {
       final existing = ExistingData(
         entries: [
           ExistingEntry(

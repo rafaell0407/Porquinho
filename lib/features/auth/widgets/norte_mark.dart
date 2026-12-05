@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Símbolo do Norte (como na referência): arco largo de bússola, aberto
+/// Símbolo do Nordri (como na referência): arco largo de bússola, aberto
 /// embaixo, com a seta vazada apontando para o norte. Desenhado em vetor, na
 /// cor de destaque do tema. [size] é a largura; a altura é 70% dela.
 class NorteMark extends StatelessWidget {

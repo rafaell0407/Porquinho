@@ -6,11 +6,11 @@ import 'domain/import_models.dart';
 abstract final class ImportTexts {
   static const title = 'Importar dados (CSV)';
   static const webOnly =
-      'A importação de CSV está disponível na versão Web do Norte. Entre '
+      'A importação de CSV está disponível na versão Web do Nordri. Entre '
       'pelo navegador com a mesma conta para trazer seus lançamentos.';
   static const intro =
       'Traga lançamentos de uma planilha, de um extrato ou de uma exportação '
-      'do Norte. Um arquivo CSV por importação. O arquivo é lido só no seu '
+      'do Nordri. Um arquivo CSV por importação. O arquivo é lido só no seu '
       'navegador e nada é gravado antes da sua confirmação.';
   static const processingHint =
       'Não feche esta aba. Se fechar, a importação fica interrompida e pode '

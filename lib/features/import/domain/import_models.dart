@@ -69,7 +69,7 @@ class ImportRow {
   final String? categoryName;
   final String? subcategoryName;
 
-  /// `id` do arquivo do Norte (sinal forte de duplicidade).
+  /// `id` do arquivo do Nordri (sinal forte de duplicidade).
   final String? norteId;
   final List<String> warnings;
 

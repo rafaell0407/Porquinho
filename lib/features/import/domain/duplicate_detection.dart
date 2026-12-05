@@ -39,7 +39,7 @@ class DuplicateGroup {
   /// Lançamentos existentes parecidos (contra o banco).
   final List<ExistingEntry> matches;
 
-  /// Sinal forte: mesmo `id` do Norte.
+  /// Sinal forte: mesmo `id` do Nordri.
   final bool strong;
 
   /// Descrição também igual (critério secundário).
@@ -75,7 +75,7 @@ List<DuplicateGroup> detectDuplicates(
   }
 
   // Dentro do arquivo: mesmos tipo, data, valor, descrição e categoria; ou
-  // mesmo id do Norte.
+  // mesmo id do Nordri.
   final byValues = <String, List<ImportRow>>{};
   final byId = <String, List<ImportRow>>{};
   for (final r in rows) {
@@ -118,7 +118,7 @@ List<DuplicateGroup> detectDuplicates(
   }
 
   // Contra o banco: mesmo tipo, data e valor (lançamentos não cancelados);
-  // mesmo id do Norte já existente é sinal forte.
+  // mesmo id do Nordri já existente é sinal forte.
   final existingByValues = <String, List<ExistingEntry>>{};
   final existingById = <String, ExistingEntry>{};
   for (final e in existing.entries) {

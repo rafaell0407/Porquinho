@@ -1,4 +1,4 @@
-# Regras de Negócio — Norte
+# Regras de Negócio — Nordri
 
 **Versão:** 0.5  
 **Data:** 08/11/2026  
@@ -448,7 +448,7 @@ O quadro-resumo anterior, que repetia os status das RN036–RN045, está em `doc
 
 ### RN046 — Escopo da importação
 
-Somente na Web e somente CSV, **um único arquivo por importação** (o arquivo pode ser de um tipo só ou misto). Arquivos exportados pelo Norte são importados um por vez. Todo o histórico do arquivo pode ser importado. Nenhum dado financeiro é gravado antes da confirmação explícita do usuário. O arquivo não é guardado: ficam o nome, o hash, o tamanho, o número de linhas e as decisões do usuário. Não há limite fixo de linhas; arquivo grande mostra aviso antes da confirmação, e nada é cortado em silêncio.
+Somente na Web e somente CSV, **um único arquivo por importação** (o arquivo pode ser de um tipo só ou misto). Arquivos exportados pelo Nordri são importados um por vez. Todo o histórico do arquivo pode ser importado. Nenhum dado financeiro é gravado antes da confirmação explícita do usuário. O arquivo não é guardado: ficam o nome, o hash, o tamanho, o número de linhas e as decisões do usuário. Não há limite fixo de linhas; arquivo grande mostra aviso antes da confirmação, e nada é cortado em silêncio.
 
 **Status:** APROVADO — responsável, 18/11/2026.
 
@@ -460,7 +460,7 @@ Encoding UTF-8 (com ou sem BOM); Windows-1252 só por escolha explícita do usu�
 
 ### RN048 — Valores e datas
 
-Vale a RN045 integralmente: centavos inteiros, até duas casas, zero permitido, sem arredondamento e sem ponto flutuante. O formato do valor e o da data são declarados por coluna; qualquer ambiguidade (ex.: "1.234", coluna inteira que serve como DD/MM e MM/DD) bloqueia até o usuário escolher. Os centavos dos arquivos do Norte são lidos exatos. Data inexistente ou com ano de 2 dígitos é rejeitada; data com hora usa só a data, com aviso, sem conversão de fuso. **Limites** (linha rejeitada com motivo; nunca cortar ou ajustar em silêncio): descrição até 120 caracteres e nome de categoria/subcategoria até 60 (mesmos limites do app); data entre 01/01/2000 e 5 anos à frente de hoje; valor até R$ 10.000.000,00.
+Vale a RN045 integralmente: centavos inteiros, até duas casas, zero permitido, sem arredondamento e sem ponto flutuante. O formato do valor e o da data são declarados por coluna; qualquer ambiguidade (ex.: "1.234", coluna inteira que serve como DD/MM e MM/DD) bloqueia até o usuário escolher. Os centavos dos arquivos do Nordri são lidos exatos. Data inexistente ou com ano de 2 dígitos é rejeitada; data com hora usa só a data, com aviso, sem conversão de fuso. **Limites** (linha rejeitada com motivo; nunca cortar ou ajustar em silêncio): descrição até 120 caracteres e nome de categoria/subcategoria até 60 (mesmos limites do app); data entre 01/01/2000 e 5 anos à frente de hoje; valor até R$ 10.000.000,00.
 
 **Status:** APROVADO — responsável, 18/11/2026; limites aceitos em 18/11/2026 (revisão antes da implementação).
 
@@ -476,7 +476,7 @@ Vale a RN045 integralmente: centavos inteiros, até duas casas, zero permitido, 
 
 ### RN050 — Categorias
 
-Cada nome de categoria (e subcategoria) do arquivo é associado pelo usuário a uma categoria existente ativa do mesmo tipo, a uma nova ou a nenhuma (RN044). Categoria desativada nunca é reativada (RN040): o usuário escolhe outra, nenhuma ou cria uma nova com o mesmo nome. Investimento nunca tem categoria (RN027). Categoria nova usa ícone e cor padrão. A associação é feita pelo nome, então o arquivo de categorias do Norte é opcional. Categorias e subcategorias marcadas como inativas no arquivo (`ativa = nao`) são ignoradas: não são criadas; se algum lançamento as citar, o usuário escolhe como para qualquer nome (existente ativa, nova ativa com o mesmo nome ou nenhuma).
+Cada nome de categoria (e subcategoria) do arquivo é associado pelo usuário a uma categoria existente ativa do mesmo tipo, a uma nova ou a nenhuma (RN044). Categoria desativada nunca é reativada (RN040): o usuário escolhe outra, nenhuma ou cria uma nova com o mesmo nome. Investimento nunca tem categoria (RN027). Categoria nova usa ícone e cor padrão. A associação é feita pelo nome, então o arquivo de categorias do Nordri é opcional. Categorias e subcategorias marcadas como inativas no arquivo (`ativa = nao`) são ignoradas: não são criadas; se algum lançamento as citar, o usuário escolhe como para qualquer nome (existente ativa, nova ativa com o mesmo nome ou nenhuma).
 
 **Status:** APROVADO — responsável, 18/11/2026; tratamento de inativas aceito em 18/11/2026 (revisão antes da implementação).
 

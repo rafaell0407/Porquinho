@@ -171,7 +171,7 @@ void main() {
     }
   });
 
-  testWidgets('arquivo do Norte: do início ao resultado', (tester) async {
+  testWidgets('arquivo do Nordri: do início ao resultado', (tester) async {
     final repo = FakeImportRepository();
     await _pump(tester, repo, pick: _file(_norteExpenses));
     expect(find.text('Nenhuma importação ainda.'), findsOneWidget);
@@ -188,7 +188,7 @@ void main() {
     expect(find.textContaining('3 linha(s) de dados'), findsOneWidget);
 
     await _tap(tester, 'importar-continuar'); // colunas (já associadas)
-    expect(find.textContaining('Arquivo do Norte'), findsWidgets);
+    expect(find.textContaining('Arquivo do Nordri'), findsWidgets);
     await _tap(tester, 'importar-continuar'); // classificação
     await _tap(tester, 'importar-continuar'); // categorias
     expect(find.text('Despesa · Casa'), findsOneWidget);

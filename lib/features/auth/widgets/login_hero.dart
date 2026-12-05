@@ -48,7 +48,7 @@ class LoginHeroLayout {
 }
 
 /// Parte superior do login: cena (aurora, montanha e arco da bússola) e a
-/// marca do Norte. A cena é uma imagem por tema; os textos são widgets reais.
+/// marca do Nordri. A cena é uma imagem por tema; os textos são widgets reais.
 class LoginHero extends StatelessWidget {
   const LoginHero({
     super.key,
@@ -232,7 +232,7 @@ class _BrandFull extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            'Norte',
+            'Nordri',
             style: TextStyle(
               fontSize: 46,
               fontWeight: FontWeight.w700,
@@ -286,7 +286,7 @@ class _BrandRow extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            'Norte',
+            'Nordri',
             style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w700,

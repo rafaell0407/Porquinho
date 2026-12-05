@@ -137,7 +137,7 @@ void main() {
     expect(find.textContaining('Enviamos um e-mail de confirmação'), findsOne);
     expect(find.text('Entrar com Google'), findsOneWidget);
     // Depois do cadastro volta ao modo de entrar.
-    expect(find.text('Bem-vindo ao Norte'), findsOneWidget);
+    expect(find.text('Bem-vindo ao Nordri'), findsOneWidget);
   });
 
   testWidgets('"Já tem conta? Entrar" volta ao modo de entrar', (tester) async {
@@ -146,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Entrar'));
     await tester.pumpAndSettle();
-    expect(find.text('Bem-vindo ao Norte'), findsOneWidget);
+    expect(find.text('Bem-vindo ao Nordri'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
     expect(find.text('Esqueci minha senha'), findsOneWidget);
   });

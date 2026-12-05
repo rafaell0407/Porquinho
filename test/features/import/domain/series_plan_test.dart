@@ -247,7 +247,7 @@ void main() {
       expect(withEntry.collisionReason, contains('05/11/2026'));
     });
 
-    test('âncora pendente (receita do Norte) só na última posição', () {
+    test('âncora pendente (receita do Nordri) só na última posição', () {
       final s = _detect([
         _r(2, CalendarDate(2026, 9, 10), kind: RowKind.income),
         _r(3, CalendarDate(2026, 10, 10), kind: RowKind.income),

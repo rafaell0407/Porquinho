@@ -83,7 +83,7 @@ const reportsTool = ToolDefinition(
       'Lançamento sem categoria aparece em "Sem categoria".',
     ],
     disclaimer:
-        'Mostra só o que você registrou no Norte. Não é previsão, não '
+        'Mostra só o que você registrou no Nordri. Não é previsão, não '
         'considera saldo bancário nem rentabilidade.',
   ),
 );

@@ -34,7 +34,7 @@ class ManageToolsScreen extends ConsumerWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Restaurar padrão?'),
         content: const Text(
-          'Suas ferramentas voltam à lista e à ordem iniciais do Norte. '
+          'Suas ferramentas voltam à lista e à ordem iniciais do Nordri. '
           'Nenhum dado é apagado.',
         ),
         actions: [

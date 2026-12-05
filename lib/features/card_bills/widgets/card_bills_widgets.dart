@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/domain/calendar_date.dart';
 import '../../../core/domain/money.dart';
 
-/// Peças visuais da Gestão de Faturas (visual do Norte: cartões, Menta,
+/// Peças visuais da Gestão de Faturas (visual do Nordri: cartões, Menta,
 /// claro e escuro pelo tema central; nenhuma cor própria).
 
 String ddMm(CalendarDate d) =>

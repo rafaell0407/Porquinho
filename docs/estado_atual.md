@@ -1,6 +1,12 @@
-# Estado atual — Norte
+# Estado atual — Nordri
 
 **Atualizado em:** 21/11/2026 (T11, T4 e Entrega 78 validados pelo responsável). Antes, 19/11/2026 (T6 e T12 validados pelo responsável: desempenho com muitos dados, índice da auditoria no celular — Drift v12 — e limite de 120 s ao apagar conta; restos em `pendencias.md` T13 e T14).
+
+## T17 — troca de nome para Nordri (04/12/2026) — aguardando validação
+App, Web e docs agora dizem Nordri. `applicationId` e redirect do login Google passaram a `br.com.nordri.app` (04/12/2026; pacote Kotlin movido, APK de debug compila). Mantidos: ícone e nomes internos de código. O app antigo (`br.com.norte.app`) é outro app para o Android: desinstalar do celular/emulador. Falta incluir `br.com.nordri.app://login-callback` nas URLs de retorno de `norte-homologacao` (painel, ação do responsável). Registro em `entregas_fase8.md` §9.
+
+## Preparo de publicação (04/12/2026) — aguardando validação
+Só arquivos e documentos, nada enviado a serviço externo. Ícones da Web e favicon trocados para a arte atual (`tooling/gerar_icone_web.py`); rascunho da política de privacidade em `web/politica-de-privacidade.html` (D12, com [colchetes] a preencher); roteiro T1 em `docs/promocao_producao.md`; preparo da Web e do Google Play em `docs/publicacao_lojas.md`. Registro em `entregas_fase8.md` §9; ação do responsável em `pendencias.md` R8. Domínio `nordri.com.br` registrado, DNS em transição; próximo passo externo: verificar no Resend (D5).
 
 ## Fase
 - Fases 1–7: CONCLUÍDAS e validadas (detalhe em `historico/`).

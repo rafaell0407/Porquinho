@@ -1,4 +1,4 @@
-# Backup e restauração — Norte (Entrega 77, D8)
+# Backup e restauração — Nordri (Entrega 77, D8)
 
 Backup diário do Supabase de produção em repositório **privado** do GitHub, cifrado, guardado 30 dias. Arquivos no app: `tooling/backup/` (`backup.yml`, `restaurar_backup.ps1`, `reaplicar_exclusoes.sql`).
 

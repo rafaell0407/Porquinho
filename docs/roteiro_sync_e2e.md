@@ -12,7 +12,7 @@ Roteiro manual para conferir, num aparelho Android e no navegador, que os dados 
 
 Onde olhar: a faixa no topo (aparece só sem conexão), **Mais → Sincronizar agora** (mostra "Sincronizando…", "Sincronizado às HH:MM" ou "Sem conexão. Tentaremos de novo automaticamente.") e **Mais → Itens que precisam de atenção**.
 
-Comandos úteis do emulador (Android 16): sem rede `adb shell cmd connectivity airplane-mode enable` (volta com `disable`); rede lenta `adb emu network speed gsm` e atraso `adb emu network delay gprs` (volta com `full` e `none`); fechar o app à força `adb shell am force-stop br.com.norte.app`.
+Comandos úteis do emulador (Android 16): sem rede `adb shell cmd connectivity airplane-mode enable` (volta com `disable`); rede lenta `adb emu network speed gsm` e atraso `adb emu network delay gprs` (volta com `full` e `none`); fechar o app à força `adb shell am force-stop br.com.nordri.app`.
 
 ## A. Ida e volta (celular ⇄ servidor ⇄ Web)
 | # | Passo | Esperado |

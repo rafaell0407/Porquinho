@@ -4,7 +4,7 @@ import 'import_models.dart';
 import 'norte_formats.dart';
 import 'value_parsing.dart';
 
-/// Campos do Norte a que uma coluna do arquivo pode ser associada.
+/// Campos do Nordri a que uma coluna do arquivo pode ser associada.
 enum ImportField {
   kind('tipo', 'Tipo da linha'),
   description('descricao', 'Descrição'),
@@ -21,7 +21,7 @@ enum ImportField {
   name('nome', 'Nome da categoria'),
   active('ativa', 'Categoria ativa (sim/não)'),
   parentCategory('categoria_pai', 'Categoria pai (subcategoria)'),
-  norteId('id', 'Identificador do Norte');
+  norteId('id', 'Identificador do Nordri');
 
   const ImportField(this.key, this.label);
   final String key;
@@ -98,7 +98,7 @@ class ImportMapping {
   final bool markExpensesPaid;
   final PaidDateSource paidDateSource;
 
-  /// Arquivo do Norte reconhecido (remove o apóstrofo de proteção).
+  /// Arquivo do Nordri reconhecido (remove o apóstrofo de proteção).
   final NorteFileKind? norteFile;
 
   int? column(ImportField field) => columns[field];
@@ -186,7 +186,7 @@ class ImportMapping {
   );
 }
 
-/// Associação pronta para um arquivo do Norte (o usuário confirma).
+/// Associação pronta para um arquivo do Nordri (o usuário confirma).
 ImportMapping norteMapping(NorteFileKind kind) {
   int col(String name) => kind.header.indexOf(name);
   switch (kind) {

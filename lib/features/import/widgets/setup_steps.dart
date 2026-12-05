@@ -103,7 +103,7 @@ List<Widget> fileStep(
             child: Chip(
               key: const Key('importar-arquivo-norte'),
               avatar: const Icon(Icons.verified_outlined, size: 18),
-              label: Text('Arquivo do Norte: ${c.norteKind!.label}'),
+              label: Text('Arquivo do Nordri: ${c.norteKind!.label}'),
             ),
           ),
         if (c.previousImport != null)
@@ -161,7 +161,7 @@ List<Widget> columnsStep(BuildContext context, ImportWizardController c) {
   return [
     Text(
       norte
-          ? 'Arquivo do Norte: as colunas já vêm associadas. Confira e '
+          ? 'Arquivo do Nordri: as colunas já vêm associadas. Confira e '
                 'continue.'
           : 'Diga o que é cada coluna do arquivo. O que não for usado fica '
                 'de fora.',

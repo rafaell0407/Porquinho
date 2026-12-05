@@ -1,11 +1,11 @@
 {
-    "name": "Norte",
-    "short_name": "Norte",
+    "name": "Nordri",
+    "short_name": "Nordri",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Norte - controle financeiro pessoal.",
+    "background_color": "#040505",
+    "theme_color": "#040505",
+    "description": "Nordri - controle financeiro pessoal.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

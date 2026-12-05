@@ -1,4 +1,4 @@
-# Arquitetura — Norte
+# Arquitetura — Nordri
 
 Só o que vale hoje. Versão longa (propostas, provas técnicas da Fase 2, histórico de status): `historico/arquitetura_v05_completa.md`. Pendências técnicas: `pendencias.md`.
 

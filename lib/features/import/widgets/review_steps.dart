@@ -193,7 +193,7 @@ class _SeriesCard extends StatelessWidget {
                 const Text('Nenhuma ocorrência atrasada será gerada.')
               else ...[
                 Text(
-                  'Ao concluir, o Norte gera ${backfill.length} ocorrência(s) '
+                  'Ao concluir, o Nordri gera ${backfill.length} ocorrência(s) '
                   'até hoje:',
                 ),
                 for (final b in backfill)

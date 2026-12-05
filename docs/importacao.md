@@ -3,12 +3,12 @@
 **Status:** RF030 e RN046–RN055 APROVADOS pelo responsável em 18/11/2026, com as decisões D16–D31 (§18); revisão antes da implementação (18/11/2026) aceita pelo responsável: D32–D36 e ajustes V15–V25. Plano IM0–IM10 aceito (§17). IM0 feita em 18/11/2026. **IM1–IM9 autorizadas pelo responsável em 18/11/2026 e feitas no mesmo dia; IM0–IM9 validadas pelo responsável em 19/11/2026.** Migration aplicada no Supabase local e em `norte-homologacao` (IM10, testes de integração passando em 19/11/2026). Acompanhamento: `entregas_fase8.md` §9. Ajustes da implementação estão na §19.
 
 ## 1. Para que serve
-Trazer para o Norte o histórico de lançamentos que o usuário tem em outro lugar (planilha própria, extrato, outro app ou uma exportação do próprio Norte), com revisão antes de gravar e possibilidade de desfazer o que não foi mexido depois.
+Trazer para o Nordri o histórico de lançamentos que o usuário tem em outro lugar (planilha própria, extrato, outro app ou uma exportação do próprio Nordri), com revisão antes de gravar e possibilidade de desfazer o que não foi mexido depois.
 
 ## 2. Escopo e limites
 - Só na Web, só CSV. Fica em **Mais → Importar dados (CSV)**; não é ferramenta do catálogo. No celular aparece a mesma orientação da Exportação.
 - **Um único arquivo CSV por importação** (lote = um arquivo). O arquivo pode ser de um tipo só ou misto (coluna de tipo com receitas, despesas, investimentos e categorias).
-- Arquivos exportados pelo Norte (4 separados) são importados um por vez; as categorias dos lançamentos são resolvidas pelo nome, então o arquivo de categorias é opcional. O que entrou numa importação aparece como existente na seguinte.
+- Arquivos exportados pelo Nordri (4 separados) são importados um por vez; as categorias dos lançamentos são resolvidas pelo nome, então o arquivo de categorias é opcional. O que entrou numa importação aparece como existente na seguinte.
 - Importa todo o histórico do arquivo. Nada financeiro é gravado antes da confirmação final; até lá tudo fica no navegador.
 - Sem mudança de regra financeira: as linhas viram lançamentos comuns, pelas mesmas RPCs e regras de sempre (RN005, RN008–RN023, RN038, RN045). Nenhuma coluna nova nos lançamentos; Drift e sincronização do celular não mudam.
 - Fora: outros formatos (xlsx, OFX), vários arquivos por importação, integração bancária, reativar categoria (M3), desfazer o desfazer.
@@ -20,7 +20,7 @@ Trazer para o Norte o histórico de lançamentos que o usuário tem em outro lug
   - investimentos: `id,valor_centavos,data,status,recorrente,data_prevista,criado_em,atualizado_em` (status `active/cancelled`);
   - categorias: `id,tipo,nome,ativa,categoria_pai_id,categoria_pai`.
   Categoria sai pelo nome; status com o nome interno; apagados (cancelados) não saem desde 19/11/2026 (D15). A regra D17 continua para arquivos antigos e de outras origens. Leitura paginada de 1.000 em 1.000 (sem o limite A1).
-- **A exportação não é backup completo:** não traz os modelos de recorrência (nem o id da série), ícone e cor das categorias, versão e auditoria. Textos livres (descrição, nomes) que começam com `= + - @`, tab ou CR ganham apóstrofo na exportação. Na importação de arquivo reconhecido como do Norte, o apóstrofo inicial é removido só quando vier antes desses caracteres; em arquivo de outra origem, nada é removido.
+- **A exportação não é backup completo:** não traz os modelos de recorrência (nem o id da série), ícone e cor das categorias, versão e auditoria. Textos livres (descrição, nomes) que começam com `= + - @`, tab ou CR ganham apóstrofo na exportação. Na importação de arquivo reconhecido como do Nordri, o apóstrofo inicial é removido só quando vier antes desses caracteres; em arquivo de outra origem, nada é removido.
 - **Servidor:** toda gravação por RPC `SECURITY DEFINER` com versão, auditoria e repetição segura (`applied_sync_operations`). Receita avulsa só nasce `received` (pendente exige modelo); despesa nasce `pending` e só fica paga com `pay` + `paid_on`; categoria precisa estar ativa e ser do tipo certo; `amount_centavos >= 0`. Versão desatualizada gera registro em `sync_conflicts` (Itens de atenção).
 - **Recorrências:** `create_recurrence_from_entry` / `create_investment_recurrence_from_entry` aceitam lançamento novo (versão 0) ou transformam um avulso existente (versão > 0) na primeira ocorrência, com `starts_on` = data do lançamento e dia de referência = dia dessa data. `generate_due_recurrence_occurrences` percorre todos os modelos ativos do usuário até hoje, sem duplicar.
 
@@ -31,7 +31,7 @@ Do `parseBrlToCentavos` só o limite de 64 bits e a ideia de centavos em `BigInt
 | # | Divergência | Resolução |
 |---|---|---|
 | V1 | `requisitos.md` §3.2 punha importação fora do MVP | Exceção aprovada (RF030, 18/11/2026) |
-| V2 | CSV do Norte não traz o modelo nem o id da série | Séries detectadas e confirmadas como em qualquer arquivo (RN051); melhoria da exportação é a M8 |
+| V2 | CSV do Nordri não traz o modelo nem o id da série | Séries detectadas e confirmadas como em qualquer arquivo (RN051); melhoria da exportação é a M8 |
 | V3 | Receita pendente e despesa variável sem valor não existem avulsas | Só como âncora de série confirmada (D18, RN049) |
 | V4 | Lançamento com categoria desativada | Outra, nenhuma ou nova; nunca reativar (D19, RN050) |
 | V5 | Dia de referência = dia da âncora | Usa o dia da âncora, com aviso quando difere do dia habitual da série; servidor não muda (D20) |
@@ -48,7 +48,7 @@ Do `parseBrlToCentavos` só o limite de 64 bits e a ideia de centavos em `BigInt
 | V16 | Série encerrada geraria meses fictícios até hoje (servidor não tem data de fim) | Só sugere série com âncora no mês atual ou no anterior (D33, RN051) |
 | V17 | Limites do app (descrição 120, nome 60) não existem no servidor; sem faixa de data ou valor | Linha rejeitada com motivo; data 01/01/2000 a hoje + 5 anos; valor até R$ 10.000.000,00 (D34, RN048) |
 | V18 | "Negativos são despesas" não dizia o que fazer com positivos (extrato de banco) | Regra opcional "pelo sinal": negativo = despesa, positivo = receita, zero rejeitado (D35, RN047) |
-| V19 | Categoria inativa no arquivo do Norte; servidor só aceita lançamento em categoria ativa | Inativas ignoradas; lançamentos que as citam passam pela escolha normal (D36, RN050) |
+| V19 | Categoria inativa no arquivo do Nordri; servidor só aceita lançamento em categoria ativa | Inativas ignoradas; lançamentos que as citam passam pela escolha normal (D36, RN050) |
 | V20 | `parseBrlToCentavos` aceita "1.234" sem ambiguidade e não lê "1234.56" nem sinal | Parser próprio por formato (§4) |
 | V21 | Ordem do assistente (séries antes de duplicidades e validação) contradizia o plano (IM3 antes de IM4) | Validação → categorias → duplicidades → séries (§6) |
 | V22 | RPCs existentes devolvem `conflict` (e gravam em `sync_conflicts`) em vez de erro; erro desfaz a transação inteira | `apply_chunk` trata `conflict` como falha e desfaz o bloco; "interrompida + linha" por bloco `EXCEPTION` (§12) |
@@ -58,8 +58,8 @@ Do `parseBrlToCentavos` só o limite de 64 bits e a ideia de centavos em `BigInt
 
 ## 6. Fluxo de telas
 1. **Início:** histórico de importações e "Nova importação". Avisa se há importação interrompida ("Retomar" ou "Desfazer o que entrou"). Cartão "Primeira vez?" com "Baixar modelo" e "Como importar" (passo a passo em `/importar/como-importar`; ver §20).
-2. **Arquivo:** escolher **um** arquivo. Lido no navegador; mostra encoding, separador, número de linhas e se é arquivo do Norte. Se o mesmo arquivo (hash) já foi importado e não desfeito, avisa.
-3. **Colunas:** associar cabeçalhos a campos; formato do valor (centavos inteiros, reais com vírgula, reais com ponto) e da data (ISO, DD/MM/AAAA, MM/DD/AAAA). Colunas sem uso listadas como ignoradas. Arquivo do Norte vem associado pelo cabeçalho exato; o usuário confirma.
+2. **Arquivo:** escolher **um** arquivo. Lido no navegador; mostra encoding, separador, número de linhas e se é arquivo do Nordri. Se o mesmo arquivo (hash) já foi importado e não desfeito, avisa.
+3. **Colunas:** associar cabeçalhos a campos; formato do valor (centavos inteiros, reais com vírgula, reais com ponto) e da data (ISO, DD/MM/AAAA, MM/DD/AAAA). Colunas sem uso listadas como ignoradas. Arquivo do Nordri vem associado pelo cabeçalho exato; o usuário confirma.
 4. **Classificação:** tipo do arquivo inteiro ou associação dos valores da coluna de tipo; associação de status ("Pago" → pago); "marcar despesas como pagas" (D21); regra opcional "pelo sinal" (negativo = despesa, positivo = receita; D22/D35), se o usuário ligar.
 5. **Categorias:** para cada nome, por tipo: usar existente (sugestão por nome), criar ou ficar sem. Mesmo esquema para subcategorias.
 6. **Duplicidades:** grupos (dentro do arquivo, contra o banco, arquivo já importado) com "Importar mesmo assim" ou "Ignorar" por grupo e ações em massa explícitas. Só avança com todos decididos.
@@ -72,18 +72,18 @@ Do `parseBrlToCentavos` só o limite de 64 bits e a ideia de centavos em `BigInt
 
 ## 7. Validação (no cliente e repetida no servidor)
 - **Leitura:** UTF-8 estrito (BOM removido); Windows-1252 só por escolha explícita quando o UTF-8 falhar; separador `,` ou `;` detectado e trocável; RFC 4180 (aspas, `""`, quebra de linha dentro de campo, CRLF/LF). Linha com número de campos diferente do cabeçalho: rejeitada. Linha vazia: ignorada e contada.
-- **Valor:** formato declarado; até 2 casas; negativo rejeitado (salvo regra "pelo sinal", D35, em que zero é rejeitado); zero aceito nos demais casos; até R$ 10.000.000,00 (D34); "1.234" ambíguo bloqueia até escolha; `valor_centavos` do Norte lido como inteiro; nunca `double`.
+- **Valor:** formato declarado; até 2 casas; negativo rejeitado (salvo regra "pelo sinal", D35, em que zero é rejeitado); zero aceito nos demais casos; até R$ 10.000.000,00 (D34); "1.234" ambíguo bloqueia até escolha; `valor_centavos` do Nordri lido como inteiro; nunca `double`.
 - **Data:** formato declarado; entre 01/01/2000 e hoje + 5 anos (D34); coluna inteira que serve como DD/MM e MM/DD bloqueia até escolha; ano com 2 dígitos rejeitado; data inexistente rejeitada; data com hora usa só a data, com aviso, sem conversão de fuso.
 - **Receita:** valor e data de recebimento obrigatórios; entra recebida; data passada ou futura.
 - **Despesa:** valor e competência obrigatórios; vencimento opcional; paga exige data de pagamento válida; "parcial" ou valor pago diferente do valor: rejeitada; pagamento futuro ou anterior à competência aceito com aviso (D28).
 - **Investimento:** só valor e data; demais colunas ignoradas com aviso.
 - **Textos (D34):** descrição até 120 caracteres e nome de categoria/subcategoria até 60; acima disso a linha é rejeitada com motivo, nunca cortada.
-- **Categoria:** tipo igual ao do lançamento; inativa no arquivo do Norte é ignorada (D36); investimento sem categoria; subcategoria exige categoria.
+- **Categoria:** tipo igual ao do lançamento; inativa no arquivo do Nordri é ignorada (D36); investimento sem categoria; subcategoria exige categoria.
 - **Cancelados** (status cancelado no arquivo): não importados, contados no resultado (D17).
 
 ## 8. Duplicidades
-- **Dentro do arquivo:** linhas iguais em tipo, data de competência, valor, descrição normalizada e categoria; mesmo `id` do Norte repetido.
-- **Contra o banco:** mesmo tipo, data de competência e valor; descrição como critério secundário. Arquivo do Norte: mesmo `id` já existente é sinal forte. Leitura paginada, sem o limite de 1.000.
+- **Dentro do arquivo:** linhas iguais em tipo, data de competência, valor, descrição normalizada e categoria; mesmo `id` do Nordri repetido.
+- **Contra o banco:** mesmo tipo, data de competência e valor; descrição como critério secundário. Arquivo do Nordri: mesmo `id` já existente é sinal forte. Leitura paginada, sem o limite de 1.000.
 - **Arquivo já importado:** mesmo SHA-256 numa importação não desfeita.
 - Nada é ignorado automaticamente; nenhuma opção pré-marcada; ação em massa só por clique explícito. Reenvio técnico não duplica (§12).
 
@@ -93,7 +93,7 @@ Do `parseBrlToCentavos` só o limite de 64 bits e a ideia de centavos em `BigInt
 - **Âncora:** o lançamento mais recente da série; os anteriores ficam avulsos. Dia de referência = dia da âncora, com aviso quando difere do dia habitual (D20).
 - **Gravação pelo mecanismo existente:**
   - âncora recebida ou paga: cria o avulso (`create`, depois `pay` se pago) e chama `create_recurrence_from_entry` com a versão atual;
-  - âncora receita pendente ou despesa variável sem valor (arquivo do Norte): `create_recurrence_from_entry` com versão 0;
+  - âncora receita pendente ou despesa variável sem valor (arquivo do Nordri): `create_recurrence_from_entry` com versão 0;
   - investimento: `create_investment_recurrence_from_entry`.
 - **Atrasadas:** ao fim da importação, uma chamada a `generate_due_recurrence_occurrences`. A prévia usa `RecurrenceCalendar.monthlyUntil(âncora, hoje)` sem o mês da âncora. Receitas geradas ficam pendentes; despesas fixas e investimentos contam ao gerar; variáveis ficam sem valor até o usuário informar. Âncora futura não gera atrasadas. A prévia informa quantas despesas nascem pendentes e vencidas (alerta diário) e quantas receitas ficam pendentes. O servidor define vencimento = data na âncora despesa sem vencimento e nas ocorrências geradas.
 
@@ -160,11 +160,11 @@ Rotas `/importar` e `/importar/<id>`; item novo em Mais. Ao implementar: `mapa_a
 | Camada | Casos |
 |---|---|
 | Leitura | BOM, `,`/`;`, aspas, `""`, quebra dentro de campo, CRLF/LF, campos a mais/menos, UTF-8 inválido, Windows-1252 explícito, arquivo vazio |
-| Valor | três formatos, "1.234" ambíguo, "1234.56", "R$" com espaço não separável, 3 casas, negativo (com e sem regra "pelo sinal"), zero (com a regra, rejeitado), teto R$ 10 milhões, centavos do Norte exatos |
+| Valor | três formatos, "1.234" ambíguo, "1234.56", "R$" com espaço não separável, 3 casas, negativo (com e sem regra "pelo sinal"), zero (com a regra, rejeitado), teto R$ 10 milhões, centavos do Nordri exatos |
 | Data | ISO, DD/MM, MM/DD, coluna ambígua, 29/02, ano com 2 dígitos, data com hora |
-| Regras | status por tipo, cancelados ignorados, pago sem data, "marcar como pagas", investimento com colunas extras, tipo da categoria, apóstrofo do Norte (removido só antes de `= + - @`, tab, CR), descrição > 120, nome > 60, data fora da faixa, categoria inativa no arquivo |
+| Regras | status por tipo, cancelados ignorados, pago sem data, "marcar como pagas", investimento com colunas extras, tipo da categoria, apóstrofo do Nordri (removido só antes de `= + - @`, tab, CR), descrição > 120, nome > 60, data fora da faixa, categoria inativa no arquivo |
 | Séries e prévia | detecção (fim de mês, dia útil, lacunas, tolerância 3 dias), âncora, aviso de dia, prévia = `monthly_recurrence_cases.json`, âncora futura, efeito por período, série encerrada, colisão com modelo/lançamento existente (inclusive de importação anterior), investimento por valor, descrição vazia, contagem de vencidas na prévia |
-| Duplicidades | dentro do arquivo, contra o banco, `id` do Norte, hash repetido |
+| Duplicidades | dentro do arquivo, contra o banco, `id` do Nordri, hash repetido |
 | Plano | ids determinísticos, mesmo plano para as mesmas decisões |
 | SQL | conflito de RPC interna desfaz o bloco; marcação de interrompida; desfazer de âncora/ocorrência pela RPC certa; volume (muitas séries antigas) no `finish`; começar/aplicar/terminar; reenvio; conteúdo diferente; bloco inválido volta inteiro; categoria desativada; atrasadas uma vez; desfazer inalterado × alterado × em uso; desfazer repetido; isolamento A×B; catálogo de segurança; exclusão de conta |
 | Integração (Supabase local) | arquivo grande (ex.: 20 mil linhas, sem corte em 1.000); queda e retomada; celular baixa e não duplica a geração; edição no celular durante o desfazer vira conflito normal; totais Drift = `get_range_report` |
@@ -172,7 +172,7 @@ Rotas `/importar` e `/importar/<id>`; item novo em Mais. Ao implementar: `mapa_a
 
 ## 16. Critérios de aceitação
 - Um arquivo por importação. Nenhuma gravação antes da confirmação; falha no meio não deixa bloco pela metade.
-- Centavos do Norte exatos; nenhum valor passa por `double`. Data ou valor ambíguo nunca interpretado sem escolha.
+- Centavos do Nordri exatos; nenhum valor passa por `double`. Data ou valor ambíguo nunca interpretado sem escolha.
 - Receita avulsa recebida; despesa pendente ou paga com data; investimento só valor e data; cancelados não importados.
 - Categoria desativada nunca reativada; investimento sem categoria.
 - Recorrência só com confirmação; âncora = último da série; atrasadas da prévia = as geradas pelo servidor.
@@ -184,7 +184,7 @@ Rotas `/importar` e `/importar/<id>`; item novo em Mais. Ao implementar: `mapa_a
 | ID | Entrega |
 |---|---|
 | IM0 | Documentação: RF030, RN046–RN055, esta spec, `entregas_fase8.md` §9 — **feita 18/11/2026** |
-| IM1 | Domínio: leitura (encoding, separador, RFC 4180) e formatos do Norte — **feita 18/11/2026** |
+| IM1 | Domínio: leitura (encoding, separador, RFC 4180) e formatos do Nordri — **feita 18/11/2026** |
 | IM2 | Domínio: colunas, valores, datas, classificação, regras e linhas rejeitadas — **feita 18/11/2026** |
 | IM3 | Domínio: categorias e duplicidades — **feita 18/11/2026** |
 | IM4 | Domínio: séries, âncora, prévia das atrasadas e plano (ids e blocos) — **feita 18/11/2026** |
@@ -219,7 +219,7 @@ Rotas `/importar` e `/importar/<id>`; item novo em Mais. Ao implementar: `mapa_a
 | D33 | Série encerrada | Só sugere série com âncora no mês atual ou no anterior; as antigas, só avulsas |
 | D34 | Limites | Descrição 120, nome 60, data 01/01/2000 a hoje + 5 anos, valor até R$ 10.000.000,00; linha rejeitada com motivo |
 | D35 | Valor com sinal | Regra opcional "pelo sinal": negativo = despesa, positivo = receita; zero rejeitado |
-| D36 | Categoria inativa no arquivo do Norte | Ignorada; lançamentos que a citam usam a escolha normal de categorias |
+| D36 | Categoria inativa no arquivo do Nordri | Ignorada; lançamentos que a citam usam a escolha normal de categorias |
 | — | Ajustes técnicos da revisão (parser próprio, Windows-1252 por tabela, ordem das etapas, conflito de RPC, RPC de ocorrência no desfazer, apóstrofo, alertas, volume) | Aplicados pelo agente; desfazer das ocorrências geradas depois da importação confirmado pelo responsável em 18/11/2026 |
 
 ## 19. Ajustes feitos na implementação (18/11/2026, IM1–IM9)
@@ -228,7 +228,7 @@ Sem mudança de regra financeira nem de escopo; registrados para a validação.
 - **Assinaturas:** `import_apply_chunk` e `import_undo_batch` não recebem operação: a idempotência vem do bloco (índice + hash do conteúdo) e do resultado gravado por item; as operações internas continuam derivadas de importação|item|etapa. `import_begin_batch` recebe também o resumo do app (`summary`).
 - **Colunas novas em `import_batches`:** `result` (contagens do servidor ao concluir) e `last_error` (bloco, linha e mensagem da falha).
 - **Formato de data:** um formato para todas as colunas de data do arquivo (data, prevista, vencimento, pagamento).
-- **Campos extras de associação:** "Data prevista" (receita pendente do Norte não tem data de recebimento; usa a prevista), "Valor pago" (se diferente do valor, a linha é rejeitada — pagamento parcial) e, para linhas de categoria, tipo, nome, ativa e categoria pai.
+- **Campos extras de associação:** "Data prevista" (receita pendente do Nordri não tem data de recebimento; usa a prevista), "Valor pago" (se diferente do valor, a linha é rejeitada — pagamento parcial) e, para linhas de categoria, tipo, nome, ativa e categoria pai.
 - **"Marcar despesas como pagas"** vale para despesas sem situação ou com situação "normal"; as marcadas "pendente" no arquivo continuam pendentes.
 - **Sugestões automáticas:** formato de valor e data só são pré-escolhidos quando o arquivo não deixa dúvida; categorias sugerem a existente ativa de mesmo nome (sem acento/maiúscula) ou "criar". Duplicidades e recorrências nunca vêm marcadas.
 - **Categorias criadas:** todas as escolhidas como "criar" na etapa Categorias, mesmo que as linhas que as usam sejam depois ignoradas por duplicidade.

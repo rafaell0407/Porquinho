@@ -68,7 +68,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     });
     try {
       final data = await ref.read(exportSourceProvider).load();
-      downloadTextFile('norte_${kind.fileBase}.csv', buildCsv(kind, data));
+      downloadTextFile('nordri_${kind.fileBase}.csv', buildCsv(kind, data));
       if (mounted) setState(() => _message = '${kind.label}: arquivo gerado.');
     } on Object {
       if (mounted) {
@@ -92,7 +92,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               padding: EdgeInsets.all(16),
               child: Text(
                 'A exportação em CSV está disponível na versão Web do '
-                'Norte. Entre pelo navegador com a mesma conta para '
+                'Nordri. Entre pelo navegador com a mesma conta para '
                 'baixar seus dados.',
                 key: Key('exportar-so-web'),
               ),

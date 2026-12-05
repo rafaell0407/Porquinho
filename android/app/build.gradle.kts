@@ -17,7 +17,7 @@ plugins {
 }
 
 android {
-    namespace = "br.com.norte.app"
+    namespace = "br.com.nordri.app"
     // flutter_local_notifications exige compileSdk 37 (AGP 9.1.1+).
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -32,7 +32,7 @@ android {
     defaultConfig {
         // PROVISÓRIO até a decisão D1 (nome/domínio do produto); trocar antes da
         // primeira publicação na Play Store (o id não pode mudar depois).
-        applicationId = "br.com.norte.app"
+        applicationId = "br.com.nordri.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = maxOf(flutter.minSdkVersion, 24)

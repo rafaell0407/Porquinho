@@ -1,4 +1,4 @@
-# Requisitos do Produto — Norte
+# Requisitos do Produto — Nordri
 
 **Versão:** 0.5  
 **Data:** 08/11/2026  
@@ -7,9 +7,9 @@
 
 ## 1. Visão geral
 
-O Norte é um aplicativo de controle financeiro pessoal por períodos. O MVP registra receitas pela data de recebimento, despesas cadastradas/geradas e valores totais destinados a investimentos. O principal e único indicador de resultado é a **dinheiro livre do período**.
+O Nordri é um aplicativo de controle financeiro pessoal por períodos. O MVP registra receitas pela data de recebimento, despesas cadastradas/geradas e valores totais destinados a investimentos. O principal e único indicador de resultado é a **dinheiro livre do período**.
 
-O produto não fará controle de saldos bancários, não manterá módulo de contas e não terá o antigo Porquinho virtual de reservas e compromissos separados. "Dinheiro livre do período" passa a ser apenas o nome do indicador `receitas − despesas − investimentos` do período (decisão de 11/11/2026). O aplicativo chama-se Norte (decisão de 12/11/2026; antes Porquinho).
+O produto não fará controle de saldos bancários, não manterá módulo de contas e não terá o antigo Porquinho virtual de reservas e compromissos separados. "Dinheiro livre do período" passa a ser apenas o nome do indicador `receitas − despesas − investimentos` do período (decisão de 11/11/2026). O aplicativo chama-se Nordri (decisão de 12/11/2026; antes Porquinho).
 
 ## 2. Objetivos do produto
 
@@ -136,7 +136,7 @@ Prioridades: **Essencial** = necessário ao funcionamento central; **Alta** = pa
 | RF027 | Cálculos locais e validação remota segundo as mesmas regras, com resultados equivalentes | Essencial | APROVADO |
 | RF028 | Ferramenta "Calculadora à vista ou parcelado": comparar pagar à vista × parcelar no cartão deixando a reserva no CDB liquidez diária ou Tesouro Selic, com IR/IOF e dias úteis; só simulação, sem lançamentos (`docs/ferramentas/a_vista_ou_parcelado.md`) | Média | APROVADO (14/11/2026; exceção à §3.2 e RN007 restrita à ferramenta) |
 | RF029 | Ferramenta "Gestão de Faturas de Cartões": dinheiro reservado para os cartões, faturas por cartão (parcelas, assinaturas ou valor informado), pagamento da fatura inteira pela reserva ou outras fontes e "Saldo não comprometido = reservado − comprometido"; separada, sem lançamentos (`docs/ferramentas/gestao_de_faturas.md`) | Média | APROVADO como produto (16/11/2026; exceções à §3.2, RN020, RN029/RN030 e RN033 restritas à ferramenta); desenvolvimento PENDENTE de autorização |
-| RF030 | Importar dados por CSV (somente Web; Mais → Importar dados): **um único arquivo CSV por importação**, de um tipo só ou misto, inclusive os exportados pelo Norte; associação de colunas; classificação explícita; categorias existentes, novas ou nenhuma; sugestão de recorrências mensais com confirmação e âncora no último lançamento da série; revisão de duplicidades; prévia e confirmação antes de gravar; processamento idempotente em blocos com retomada; histórico e desfazer condicional (só registros inalterados) (`docs/importacao.md`) | Média | APROVADO como produto (18/11/2026; exceção à §3.2; RN046–RN055); desenvolvimento PENDENTE de autorização (depois de validar RL, GF e P8 — D31) |
+| RF030 | Importar dados por CSV (somente Web; Mais → Importar dados): **um único arquivo CSV por importação**, de um tipo só ou misto, inclusive os exportados pelo Nordri; associação de colunas; classificação explícita; categorias existentes, novas ou nenhuma; sugestão de recorrências mensais com confirmação e âncora no último lançamento da série; revisão de duplicidades; prévia e confirmação antes de gravar; processamento idempotente em blocos com retomada; histórico e desfazer condicional (só registros inalterados) (`docs/importacao.md`) | Média | APROVADO como produto (18/11/2026; exceção à §3.2; RN046–RN055); desenvolvimento PENDENTE de autorização (depois de validar RL, GF e P8 — D31) |
 | RF031 | Apagar todos os lançamentos (Mais → Apagar todos os lançamentos, Android e Web): apaga de uma vez todas as receitas, despesas e investimentos, de todos os períodos, e desativa as recorrências; exige conexão, nada pendente de envio e nenhum conflito aberto; dupla confirmação (resumo com as contagens e digitar APAGAR); não pode ser desfeito (RN056) | Média | APROVADO (19/11/2026) |
 
 ### 6.1 Critérios de aceitação

@@ -127,7 +127,7 @@ void main() {
     });
   });
 
-  group('arquivos do Norte', () {
+  group('arquivos do Nordri', () {
     final data = ExportData(
       incomes: [
         {
@@ -170,7 +170,7 @@ void main() {
       }
     });
 
-    test('cabeçalho diferente não é do Norte', () {
+    test('cabeçalho diferente não é do Nordri', () {
       expect(recognizeNorteFile(['id', 'descricao']), isNull);
       expect(
         recognizeNorteFile([...NorteFileKind.investments.header, 'extra']),

@@ -43,7 +43,7 @@ class ImportGuideScreen extends ConsumerWidget {
               const Text(
                 'O jeito mais fácil é baixar o modelo, colocar seus '
                 'lançamentos nele e carregar o arquivo aqui. Se você já tem '
-                'uma planilha, um extrato ou uma exportação do Norte, também '
+                'uma planilha, um extrato ou uma exportação do Nordri, também '
                 'pode usar: no assistente você diz o que é cada coluna.',
               ),
               const SizedBox(height: 24),
@@ -155,7 +155,7 @@ class ImportGuideScreen extends ConsumerWidget {
               ),
               const _Step(
                 number: 4,
-                title: 'Carregue no Norte',
+                title: 'Carregue no Nordri',
                 children: [
                   Text(
                     'Volte para Importar dados, toque em "Nova importação" e '

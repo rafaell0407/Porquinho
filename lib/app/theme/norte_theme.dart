@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Tema central do Norte (Menta + Inter), claro e escuro.
+/// Tema central do Nordri (Menta + Inter), claro e escuro.
 ///
 /// Telas não devem ter cor própria: usam `Theme.of(context).colorScheme` e
 /// `NorteColors` (cores com significado fixo).
@@ -327,7 +327,7 @@ class NorteColors extends ThemeExtension<NorteColors> {
     pendingBackground: Color(0x1FB06E00),
   );
 
-  /// Cores do tema atual; se o tema não for o do Norte (por exemplo, em testes
+  /// Cores do tema atual; se o tema não for o do Nordri (por exemplo, em testes
   /// com `MaterialApp` simples), usa as padrão do brilho correspondente.
   static NorteColors of(BuildContext context) {
     final theme = Theme.of(context);

@@ -1,8 +1,8 @@
-/// Arquivos exportados pelo próprio Norte (`csv_export.dart`): reconhecidos
+/// Arquivos exportados pelo próprio Nordri (`csv_export.dart`): reconhecidos
 /// pelo cabeçalho exato. Com eles, colunas, formato de valor (centavos) e de
 /// data (ISO) vêm associados; o usuário só confirma.
 enum NorteFileKind {
-  incomes('Receitas do Norte', [
+  incomes('Receitas do Nordri', [
     'id',
     'descricao',
     'valor_centavos',
@@ -15,7 +15,7 @@ enum NorteFileKind {
     'criado_em',
     'atualizado_em',
   ]),
-  expenses('Despesas do Norte', [
+  expenses('Despesas do Nordri', [
     'id',
     'descricao',
     'valor_centavos',
@@ -30,7 +30,7 @@ enum NorteFileKind {
     'criado_em',
     'atualizado_em',
   ]),
-  investments('Investimentos do Norte', [
+  investments('Investimentos do Nordri', [
     'id',
     'valor_centavos',
     'data',
@@ -40,7 +40,7 @@ enum NorteFileKind {
     'criado_em',
     'atualizado_em',
   ]),
-  categories('Categorias do Norte', [
+  categories('Categorias do Nordri', [
     'id',
     'tipo',
     'nome',
@@ -54,7 +54,7 @@ enum NorteFileKind {
   final List<String> header;
 }
 
-/// Tipo do arquivo do Norte pelo cabeçalho exato; `null` = outra origem.
+/// Tipo do arquivo do Nordri pelo cabeçalho exato; `null` = outra origem.
 NorteFileKind? recognizeNorteFile(List<String> header) {
   for (final kind in NorteFileKind.values) {
     if (header.length != kind.header.length) continue;
@@ -70,9 +70,9 @@ NorteFileKind? recognizeNorteFile(List<String> header) {
   return null;
 }
 
-/// A exportação do Norte prefixa apóstrofo em textos que começam com
+/// A exportação do Nordri prefixa apóstrofo em textos que começam com
 /// `= + - @`, tab ou CR (proteção contra fórmula de planilha). Na importação
-/// de arquivo do Norte, o apóstrofo é removido só nesse caso; em arquivo de
+/// de arquivo do Nordri, o apóstrofo é removido só nesse caso; em arquivo de
 /// outra origem, nada é removido.
 String unguardNorteText(String value) {
   if (value.length >= 2 &&

@@ -1,4 +1,4 @@
-# Banco de dados — Norte
+# Banco de dados — Nordri
 
 Só o schema vigente. Modelo conceitual, justificativas e status históricos: `historico/banco_de_dados_v05_completo.md`.
 
