@@ -90,7 +90,7 @@ Responder: **"do dinheiro que separei para pagar os cartões, quanto já está c
 - **Mudança de preço:** vale para a fatura atual pendente e as próximas. Faturas fechadas ou pagas mantêm o valor antigo; a cobrança pode ser editada à mão.
 - **Cancelamento:** apaga a assinatura e vale **a partir da fatura seguinte**; a cobrança já gerada na fatura atual continua, e o app pergunta "Remover também a cobrança da fatura atual?".
 - **Início futuro:** a cobrança aparece quando a fatura de início passa a ser a que recebe cobranças (regra acima); a assinatura só entra em "Assinaturas ativas" a partir daí.
-- **App fechado por um ou mais ciclos:** ao abrir, o app inclui a cobrança nas faturas **não pagas** que ficaram sem ela desde o início da assinatura. Cobrança **removida à mão não reaparece** (a cobrança fica marcada como removida naquela fatura — é o estado atual do item, não histórico).
+- **App fechado por um ou mais ciclos:** ao abrir, o app inclui a cobrança nas faturas **não pagas** que ficaram sem ela desde o início da assinatura. Cobrança **removida à mão não reaparece sozinha** (a cobrança fica marcada como removida naquela fatura — é o estado atual do item, não histórico). No detalhe da fatura não paga, a seção "Removidas desta fatura" lista essas cobranças e o toque restaura (volta com o valor que tinha; decisão do responsável, A11a).
 - Identificador da cobrança determinístico (assinatura + fatura), para nunca gerar duas no mesmo ciclo, inclusive em dois aparelhos.
 
 ## 8. Pagamento

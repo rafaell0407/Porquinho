@@ -196,6 +196,23 @@ class _InvoiceBody extends ConsumerWidget {
     }
   }
 
+  Future<void> _restore(
+    BuildContext context,
+    WidgetRef ref,
+    SubscriptionCharge charge,
+  ) async {
+    final ok = await confirmDialog(
+      context,
+      title: 'Restaurar a cobrança?',
+      message:
+          '"${charge.description}" (${formatBrl(charge.amount)}) volta para '
+          'esta fatura e passa a somar no valor dela.',
+      action: 'Restaurar',
+    );
+    if (!ok || !context.mounted) return;
+    await _run(context, ref, (s) => s.restoreCharge(charge));
+  }
+
   Future<void> _undo(BuildContext context, WidgetRef ref) async {
     final p = view.payment!;
     final ok = await confirmDialog(
@@ -217,6 +234,11 @@ class _InvoiceBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = NorteColors.of(context);
     final p = view.payment;
+    final removedCharges = snapshot.data.charges
+        .where(
+          (c) => c.removed && c.cardId == view.cardId && c.month == view.month,
+        )
+        .toList();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       child: Align(
@@ -408,6 +430,34 @@ class _InvoiceBody extends ConsumerWidget {
                   ],
                 ],
               ),
+              if (p == null && removedCharges.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Theme(
+                    data: Theme.of(
+                      context,
+                    ).copyWith(dividerColor: Colors.transparent),
+                    child: ExpansionTile(
+                      key: const Key('cb-removidas'),
+                      title: Text(
+                        'Removidas desta fatura (${removedCharges.length})',
+                      ),
+                      children: [
+                        for (final charge in removedCharges)
+                          ListTile(
+                            key: Key('cb-cobranca-restaurar-${charge.id}'),
+                            title: Text(charge.description),
+                            subtitle: const Text(
+                              'Toque para restaurar nesta fatura',
+                            ),
+                            trailing: Text(formatBrl(charge.amount)),
+                            onTap: () => _restore(context, ref, charge),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               if (p == null)
                 FilledButton.icon(

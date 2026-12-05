@@ -13,7 +13,6 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 - R7: Em `nordri-homologacao` a URL `br.com.nordri.app://login-callback` já foi incluída (04/12/2026). Falta incluí-la na produção, quando existir. No Supabase local, reiniciar com `supabase stop` e `supabase start` para ler o `config.toml`.
 - R4: Roteiro manual de validação da Fase 8 (`entregas_fase8.md` §8).
 - R8: Revisar o rascunho da política de privacidade (`web/politica-de-privacidade.html`, preencher os [colchetes]: nome, contato, região do servidor, data) e o material de lojas (`docs/publicacao_lojas.md`); definir o e-mail público de suporte e criar a chave de upload do Android.
-- R6: Buscar o nome "Nordri" (decidido em 04/12/2026, substitui "Norte") no INPI antes de publicar nas lojas e, se possível, consultar advogado de propriedade intelectual.
 
 ## E — Entregas restantes da Fase 8 (detalhe em `entregas_fase8.md`)
 - 75 (final): D1 fechada em 05/12/2026; falta a chave de upload (R8) e o primeiro build real de loja · 77 backup · 78 regressão Android/Web validada em 21/11/2026 (registro em `entregas_fase8.md` §8) · 79 produção + SMTP (D5) + monitoramento (tratamento global de erros já feito) · 80 publicação Web (a política de privacidade, D12, deve informar a guarda de 12 meses dos apagados e da auditoria e o prazo dos backups da Entrega 77 — antigo X-H) · 81 publicação Android · 82 fechamento.
@@ -35,7 +34,7 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 | A6 | Contrato Web × celular só define porta de gravação e modo (`core/data_access.dart`) | Aceito |
 | A7 | Ferramentas: a área "Em destaque" está pronta e testada só com ferramenta de teste (nenhuma ferramenta real em destaque) — antigo F3 | Aceito |
 | A12 | Cadastro com e-mail já existente: o Supabase não revela se a conta existe e não envia e-mail; a mensagem pós-cadastro explica (spam, entrar ou "Esqueci minha senha"). Sem botão de reenviar | Aceito (05/12/2026) |
-| A11 | Gestão de faturas (27/11/2026): (a) cobrança de assinatura removida não pode ser restaurada pela tela; (b) pela regra §7, com a fatura anterior paga antes do vencimento, a próxima só recebe assinaturas depois desse vencimento | Aberto — decisão do responsável |
+| A11 | Gestão de faturas: pela regra §7, com a fatura anterior paga antes do vencimento, a próxima só recebe assinaturas depois desse vencimento | Aceito (05/12/2026; (a) restaurar cobrança removida foi feito e validado) |
 
 ## M — Melhorias futuras (fora do MVP; não implementar sem aprovação)
 | ID | Ideia | Origem |

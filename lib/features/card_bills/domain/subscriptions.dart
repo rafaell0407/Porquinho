@@ -243,6 +243,19 @@ CardBillsChange removeCharge(SubscriptionCharge charge) => CardBillsChange(
   summary: 'Remover cobrança: ${charge.description}',
 );
 
+/// Restaurar uma cobrança removida à mão: volta à fatura com o valor que tinha
+/// (A11a). Só vale em fatura não paga (a tela só oferece nelas).
+CardBillsChange restoreCharge(SubscriptionCharge charge) => CardBillsChange(
+  writes: [
+    RowWrite(
+      CardBillTables.charges,
+      charge.copyWith(removed: false).toRow(),
+      updateColumns: const ['removed'],
+    ),
+  ],
+  summary: 'Restaurar cobrança: ${charge.description}',
+);
+
 /// Faturas oferecidas como início: a atual e as 11 seguintes.
 List<YearMonth> startMonthOptions(
   String cardId,

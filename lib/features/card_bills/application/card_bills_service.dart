@@ -237,6 +237,9 @@ class CardBillsService {
   Future<void> removeCharge(SubscriptionCharge charge) =>
       _apply(subs.removeCharge(charge));
 
+  Future<void> restoreCharge(SubscriptionCharge charge) =>
+      _apply(subs.restoreCharge(charge));
+
   // --- faturas ----------------------------------------------------------
 
   Future<void> setInformedAmount(InvoiceView view, BigInt? amount) async =>

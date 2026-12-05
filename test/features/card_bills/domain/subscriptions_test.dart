@@ -87,6 +87,20 @@ void main() {
     },
   );
 
+  test('restaurar cobrança removida: volta à fatura e não duplica (A11a)', () {
+    var data = applyChange(base, generateCharges(base, today));
+    final original = data.charges.single;
+    data = applyChange(data, removeCharge(original));
+    data = applyChange(data, restoreCharge(data.charges.single));
+    expect(data.charges, hasLength(1));
+    expect(data.charges.single.removed, isFalse);
+    expect(data.charges.single.amount, original.amount);
+    expect(chargesToGenerate(data, today), isEmpty);
+    final items = CardBillsBoard.build(data, today).pending.first.items;
+    expect(items.single.description, 'Streaming');
+    expect(items.single.amount, c(3990));
+  });
+
   test('início futuro: cobrança e "ativa" só quando a fatura vira a atual', () {
     final future = streaming.copyWith(startMonth: ym('2027-01'));
     final data = CardBillsData(cards: const [nubank], subscriptions: [future]);
