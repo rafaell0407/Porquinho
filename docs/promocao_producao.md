@@ -1,6 +1,6 @@
 # Promoção homologação → produção — Nordri (T1, Entrega 79)
 
-Roteiro e lista de conferência para criar o projeto de produção e levar para lá o que já foi validado em `norte-homologacao`. **Rascunho: nada daqui foi executado.** Todo passo marcado com ⚠️ mexe no Supabase gerenciado e só acontece com o responsável presente e confirmando (CLAUDE.md §3; R2).
+Roteiro e lista de conferência para criar o projeto de produção e levar para lá o que já foi validado em `norte-homologacao`. **Progresso (05/12/2026):** §3 (projeto `nordri-producao`) e §4 (32 migrations, `pg_cron`) feitos; do §6, o catálogo passou (`SECURITY_CATALOG_OK`). Os demais passos seguem pendentes. Todo passo marcado com ⚠️ mexe no Supabase gerenciado e só acontece com o responsável presente e confirmando (CLAUDE.md §3; R2).
 
 ## 1. Princípios
 - Produção recebe **só migrations já aplicadas e testadas em homologação**, na mesma ordem. Nunca editar migration existente; correção = migration nova (primeiro local, depois homologação, depois produção).
@@ -67,3 +67,15 @@ Com `env/producao.json` (a partir de `env/producao.example.json`):
 
 ## 11. Ordem resumida
 Domínio e Resend → criar projeto → migrations → Auth e SMTP → conferência de segurança → backup ativo e ensaio → monitoramento → builds → só então publicar Web (Entrega 80) e Android (Entrega 81).
+
+## 12. Ambientes e rotina depois do lançamento
+| Ambiente | Uso | Ligação do app |
+|---|---|---|
+| Local (`supabase start`, Docker) | Testes de SQL, integração rápida, migration nova | Só na máquina |
+| Homologação (`norte-homologacao`, ref `fxjkulkyzpwgaeeiwbbl`) | Testar no celular, emulador e Web como se fosse real (Google, e-mail, sincronização) | Dart-defines da homologação |
+| Produção (`nordri-producao`, ref `dyplomimvtspuykiacqf`) | Só usuários reais | Só nos builds de loja (`build_release.ps1 -Environment producao`) |
+
+- **Fluxo de mudança de banco:** migration nova → testar no local → aplicar na homologação (com autorização) e rodar os testes lá → só então promover para a produção (com confirmação na hora). Nunca editar migration existente.
+- **Testes que criam e apagam usuários** (`test_integration_homolog.ps1`, volume, importação) rodam só na homologação. Na produção, só um grupo mínimo (isolamento e conta), com autorização.
+- **Alvo padrão do CLI = homologação.** Depois da promoção, revincular à homologação (`supabase link --project-ref fxjkulkyzpwgaeeiwbbl`). Vincular à produção só para promover uma migration, e conferir o `Target:` antes de confirmar. Sem `--remote`/`--linked`, os comandos miram o banco local.
+- **Dados reais nunca voltam para a homologação ou o local** sem anonimizar; restauração de backup só no roteiro de `docs/backup.md`.

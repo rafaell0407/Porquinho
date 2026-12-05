@@ -2,13 +2,19 @@
 
 **Atualizado em:** 21/11/2026 (T11, T4 e Entrega 78 validados pelo responsável). Antes, 19/11/2026 (T6 e T12 validados pelo responsável: desempenho com muitos dados, índice da auditoria no celular — Drift v12 — e limite de 120 s ao apagar conta; restos em `pendencias.md` T13 e T14).
 
+## Entrega 77 — backup (05/12/2026) — validada pelo responsável em 05/12/2026
+Fluxo de backup montado e testado na homologação (produção ainda não existe). Repositório privado `nordri-backup` com o workflow diário (03:00 de Brasília), frase `BACKUP_PASSPHRASE` e `BACKUP_DATABASE_URL` cadastrados só no GitHub. Rodada manual verde; artefato baixado, `.sha256` conferido e restauração ensaiada no Supabase local: 8 usuários, 29 despesas e 310 excluídas, iguais às da homologação, sem conta excluída ressuscitada. Defeito corrigido no `backup.yml` (falso "dump sem despesas"). Falta apontar o segredo para a produção (Entrega 79). Detalhe em `docs/backup.md` e `pendencias.md` T2.
+
+## Produção — banco criado e migrations aplicadas (05/12/2026) — aguardando validação
+Projeto `nordri-producao` (ref `dyplomimvtspuykiacqf`) criado pelo responsável. Com autorização, o CLI foi vinculado a ele e as 32 migrations foram aplicadas com `supabase db push --remote` (conferido: 32 aplicadas, 0 pendentes, iguais às do repositório). No SQL Editor: agendamento `norte-retencao-12-meses` (`17 6 * * *`) ativo e catálogo de segurança `SECURITY_CATALOG_OK`. Sem usuários nem dados. **O CLI agora está vinculado à produção**: `--remote`/`--linked` apontam para ela; sem a opção, os comandos miram o banco local. Falta: Auth (senha mínima, confirmação de e-mail, URLs de retorno, login Google próprio, SMTP do Resend), conferência de ownership, isolamento A×B (grupo mínimo), backup apontado para produção, monitoramento e builds. Detalhe em `docs/promocao_producao.md`.
+
 ## A11 — restaurar cobrança removida (05/12/2026) — validado pelo responsável em 05/12/2026
 Decisão do responsável. No detalhe de uma fatura não paga, a seção "Removidas desta fatura" lista as cobranças de assinatura removidas à mão; a seção vem recolhida e tocar numa cobrança pede confirmação antes de restaurar (mesmo valor). A regra de a assinatura entrar só na fatura que ainda não venceu foi mantida (A11b aceito). Sem mudança de banco, Drift ou servidor. Testes: `flutter analyze` limpo; pasta `test/features/card_bills` passando (96), com 1 teste novo. Não conferido no emulador.
 
-## T17 — troca de nome para Nordri (04/12/2026) — aguardando validação
+## T17 — troca de nome para Nordri (04/12/2026) — validado pelo responsável em 05/12/2026
 App, Web e docs agora dizem Nordri. `applicationId` e redirect do login Google passaram a `br.com.nordri.app` (04/12/2026; pacote Kotlin movido, APK de debug compila). Mantidos: ícone e nomes internos de código. O app antigo (`br.com.norte.app`) é outro app para o Android: desinstalar do celular/emulador. Falta incluir `br.com.nordri.app://login-callback` nas URLs de retorno de `norte-homologacao` (painel, ação do responsável). Registro em `entregas_fase8.md` §9.
 
-## Preparo de publicação (04/12/2026) — aguardando validação
+## Preparo de publicação (04/12/2026) — validado pelo responsável em 05/12/2026
 Só arquivos e documentos, nada enviado a serviço externo. Ícones da Web e favicon trocados para a arte atual (`tooling/gerar_icone_web.py`); rascunho da política de privacidade em `web/politica-de-privacidade.html` (D12, com [colchetes] a preencher); roteiro T1 em `docs/promocao_producao.md`; preparo da Web e do Google Play em `docs/publicacao_lojas.md`. Registro em `entregas_fase8.md` §9; ação do responsável em `pendencias.md` R8. Domínio `nordri.com.br` registrado, DNS em transição; próximo passo externo: verificar no Resend (D5).
 
 ## Fase
@@ -54,13 +60,13 @@ Direção aprovada: Menta (cor) + Inter (fonte), claro e escuro, categorias com 
   - V3 Dashboard; V4 Lançamentos (lista por dia, ícone/cor da categoria) e formulário (valor grande, seletor de categoria); V5 Categorias (editor com ícone/cor), seletor de categoria e menu Mais; barra de abas em pílula.
 - Testes: `flutter analyze` sem problemas; suíte completa (inclui migração Drift v5→v6), 13 testes SQL e integração contra o Supabase local passaram.
 
-## Evolução visual da Dashboard (12/11/2026) — aguardando validação
+## Evolução visual da Dashboard (12/11/2026) — validado pelo responsável em 05/12/2026
 Layout da imagem de referência: seletor de período em pílula + botão "+" (abre o mesmo menu de novo lançamento), dinheiro livre com "R$" menor, barra segmentada (receitas/despesas/investimentos, proporcional), legenda com valores, card de atenção (só com itens; abre `/atencao`) e card "A receber (ainda não conta)" com as receitas pendentes reais. Rótulo "Nov 2026" vira intervalo de datas quando o período é ciclo. Barra inferior: aba selecionada com texto em Menta. Sem mudança de regra, banco ou rotas.
 
-## Entrega avulsa (12/11/2026) — aguardando validação
+## Entrega avulsa (12/11/2026) — validado pelo responsável em 05/12/2026
 Criar categoria direto no formulário de lançamento ("+ Nova categoria", receita/despesa; não no investimento). Subcategoria no formulário ficou fora (M5, aguarda aprovação).
 
-## Formulário de lançamento no layout da referência (13/11/2026) — aguardando validação
+## Formulário de lançamento no layout da referência (13/11/2026) — validado pelo responsável em 05/12/2026
 Cabeçalho com título centralizado e botão fechar, seletor de tipo em pílula (só em lançamento novo; troca despesa/receita/investimento), valor grande, campos em linhas com divisor, "Repetir" como lista de opções (Não se repete / Todo mês / Todo período), texto explicativo por tipo e botão "Salvar despesa/receita/investimento" fixo embaixo. Sem mudança de regra, banco ou sincronização.
 
 ## Entrega 79 — parcial (12/11/2026), aguardando validação
@@ -74,10 +80,10 @@ Aprovada pelo responsável: configuração única trocável a qualquer momento (
 - **Rede de segurança (P4):** antes de remover qualquer coisa, soma pelo período gravado = soma pelas datas em todos os períodos (celular, servidor e 4.439 lançamentos reais do banco local); nenhuma diferença.
 - **Testes:** `flutter analyze` sem problemas; 1.086 testes do app; suíte SQL completa (inclui 360 casos compartilhados da data mensal); 31 de integração com o Supabase local; catálogo de segurança no Supabase local.
 
-## Nova barra inferior (13/11/2026) — aguardando validação
+## Nova barra inferior (13/11/2026) — validado pelo responsável em 05/12/2026
 Barra em pílula (formato aprovado após comparar com a versão retangular), com Adicionar (+, círculo elevado no centro) abrindo o mesmo menu de novo lançamento da Dashboard; Categorias segue em Mais. O item Relatórios foi substituído por Ferramentas (ver abaixo). Ajuste de 13/11: o "+" estava colado na barra e sobre o rótulo; agora fica elevado acima da borda, com "Adicionar" abaixo (conferido no emulador, tema escuro). Sem mudança de regra financeira, banco ou sincronização.
 
-## Menu "O que você quer registrar?" (13/11/2026) — aguardando validação
+## Menu "O que você quer registrar?" (13/11/2026) — validado pelo responsável em 05/12/2026
 O menu do "+" virou bottom sheet com cartões (Despesa, Receita, Investimento), alça no topo e cantos arredondados, no layout da referência. Mesmas chaves e fluxos de antes. Sem "Transferência" (contas fora do MVP) e sem "Ver todos os atalhos" (não existe no app). Arquivo: `lib/features/transactions/transactions_screen.dart`.
 
 ## Aba Ferramentas (13–14/11/2026) — validada pelo responsável em 14/11/2026
@@ -170,10 +176,10 @@ Autorizada pelo responsável em 19/11/2026, com as recomendações aceitas; acom
 - **Testes:** `flutter analyze` sem problemas; suíte completa com 1.730 passando (43 de integração pulados sem Supabase), incluindo 4 de unidade e 9 de tela novos; suíte SQL completa com o novo `rpc_wipe_entries_test.sql`; 43 testes de integração contra o Supabase local passando, incluindo o novo com dois aparelhos (apaga, baixa tudo cancelado, recorrência desativada, edição offline vira conflito e conflito aberto bloqueia). Compilação Web conferida. Não conferido no navegador nem no emulador.
 - **Homologação (AT4, 19/11/2026):** migration aplicada pelo responsável em `norte-homologacao`; o teste novo passou lá. Achado à parte: a exclusão de conta estourava o tempo em homologação (T10, anterior a esta entrega). Correção feita em 19/11/2026: índice em `audit_events.actor_id` (migration `20261119000200`, só no Supabase local) e limpeza automática das contas de teste no fim dos testes de homologação (`tooling/cleanup_test_accounts.ps1`). No local: suíte SQL e 43 testes de integração passando; a limpeza apagou 482 contas de teste antigas e depois as 44 da rodada, sem falhas. Em homologação: contas de teste apagadas e `account_deletion_test.dart` passando (19/11/2026).
 
-## Apagar lançamento recorrente (19/11/2026) — aguardando validação
+## Apagar lançamento recorrente (19/11/2026) — validado pelo responsável em 05/12/2026
 Pedido do responsável. Ao apagar uma despesa ou receita recorrente, o diálogo oferece "Apagar só este" (recorrência continua) ou "Apagar e parar de repetir" (apaga e desativa o modelo; outras ocorrências ficam). Sem mudança de banco, Drift ou sincronização (usa o "Parar de repetir" existente). RN029. Arquivo: `transactions_screen.dart`. Testes: `flutter analyze` sem problemas; recorrência e lançamentos passando, com 1 teste novo cobrindo os dois caminhos. Não conferido no emulador. Investimento recorrente não foi alterado.
 
-## Lançamentos: ordenar por data da despesa ou vencimento (19/11/2026) — aguardando validação
+## Lançamentos: ordenar por data da despesa ou vencimento (19/11/2026) — validado pelo responsável em 05/12/2026
 Pedido do responsável. Em Lançamentos, seletor "Data da despesa | Vencimento". Por vencimento, as despesas ficam agrupadas por "Vence <dia>" e as sem vencimento vão para o grupo "Sem vencimento" no fim; receitas e investimentos entram pela própria data. Só muda a visualização: período e dinheiro livre seguem pela data da despesa (RN017). A escolha vale na sessão (não é gravada). Sem mudança de banco, Drift ou sincronização. Arquivo: `transactions_screen.dart`. Testes: `flutter analyze` sem problemas; testes da tela de lançamentos passando, com 1 novo. Não conferido no emulador. Possível extra (não feito): filtro "Vencendo no período".
 
 ## Próximo passo

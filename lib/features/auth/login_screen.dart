@@ -120,7 +120,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             _creating = false;
             _info =
                 'Enviamos um e-mail de confirmação para ${_email.text.trim()}. '
-                'Confirme e depois entre.';
+                'Confirme e depois entre. Se não chegar (veja o spam) e você '
+                'já tiver conta com este e-mail, entre com a sua senha ou use '
+                '"Esqueci minha senha".';
           });
         }
       } else {

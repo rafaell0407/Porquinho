@@ -45,10 +45,12 @@ jobs:
       - name: Conferir o dump (lista legível e tamanho mínimo)
         run: |
           set -euo pipefail
-          lista=$(/usr/lib/postgresql/17/bin/pg_restore --list "norte-$STAMP.dump")
-          echo "$lista" | grep -q 'TABLE DATA public expense_entries' || { echo 'dump sem despesas'; exit 1; }
-          echo "$lista" | grep -q 'TABLE DATA auth users' || { echo 'dump sem usuários'; exit 1; }
-          echo "$lista" | grep -q 'TABLE DATA public deleted_accounts' || { echo 'dump sem deleted_accounts'; exit 1; }
+          # Lista num arquivo (grep -q em pipe com pipefail dava "Broken pipe" e falso negativo).
+          /usr/lib/postgresql/17/bin/pg_restore --list "norte-$STAMP.dump" > lista.txt
+          grep -q 'TABLE DATA public expense_entries' lista.txt || { echo 'dump sem despesas'; exit 1; }
+          grep -q 'TABLE DATA auth users' lista.txt || { echo 'dump sem usuários'; exit 1; }
+          grep -q 'TABLE DATA public deleted_accounts' lista.txt || { echo 'dump sem deleted_accounts'; exit 1; }
+          rm -f lista.txt
           ls -l "norte-$STAMP.dump"
 
       - name: Cifrar (AES-256) e apagar o arquivo aberto

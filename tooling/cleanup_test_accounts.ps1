@@ -9,7 +9,10 @@ param(
   [string]$Url = 'https://fxjkulkyzpwgaeeiwbbl.supabase.co',
   [string]$PublishableKey = 'sb_publishable_gQyYjKwyJmRPCedf-LGjxA_1svDZC1X',
   [string]$Secret = '',
-  [switch]$Local
+  [switch]$Local,
+  # Só para o teste de isolamento da produção (tooling/test_isolation_producao.ps1):
+  # permite o projeto nordri-producao. Apaga apenas contas it-N@teste.local.
+  [switch]$Producao
 )
 $ErrorActionPreference = 'Stop'
 
@@ -24,7 +27,9 @@ if ($Local) {
   $Secret = $status.SECRET_KEY
 }
 # Proteção: só o Supabase local ou o projeto de homologação.
-if ($Url -notmatch '^http://(127\.0\.0\.1|localhost):54321$' -and $Url -ne 'https://fxjkulkyzpwgaeeiwbbl.supabase.co') {
+$prodUrl = 'https://dyplomimvtspuykiacqf.supabase.co'
+if ($Producao -and $Url -ne $prodUrl) { throw "-Producao só vale para $prodUrl." }
+if ($Url -notmatch '^http://(127\.0\.0\.1|localhost):54321$' -and $Url -ne 'https://fxjkulkyzpwgaeeiwbbl.supabase.co' -and -not ($Producao -and $Url -eq $prodUrl)) {
   throw "Endereço não permitido para limpeza: $Url (só local ou norte-homologacao)."
 }
 if (-not $Secret) {

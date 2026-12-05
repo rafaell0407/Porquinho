@@ -9,7 +9,7 @@ Material de preparo. **Rascunho: nada foi publicado, enviado ou configurado.** E
 | Nome exibido | Nordri (`AndroidManifest.xml`, manifesto Web) |
 | Ícone Android | adaptável com versão monocromática, feito em 17/11/2026 |
 | Ícone Web | trocado nesta rodada (`tooling/gerar_icone_web.py`); manifesto com cores do tema escuro |
-| Assinatura | `build.gradle.kts` lê `android/key.properties` (fora do Git); sem o arquivo cai na chave de debug. **Falta criar a chave de upload** (responsável) |
+| Assinatura | `build.gradle.kts` lê `android/key.properties` (fora do Git); sem o arquivo cai na chave de debug. Chave de upload criada em 05/12/2026 (`nordri-upload.jks`, fora do Git, com cópia em segundo lugar) |
 | Versão | `pubspec.yaml` em `0.1.0+1`; definir a da 1ª publicação |
 | `allowBackup` | `false` (já feito) |
 | Permissões | `INTERNET`, `USE_BIOMETRIC`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` (nada de localização, contatos, câmera, armazenamento) |
@@ -92,9 +92,8 @@ Pendências para este material virar publicação: URL pública da política e d
 7. Backup ativo com o primeiro ensaio de restauração feito (`docs/backup.md`).
 
 ## 4. O que precisa de você (responsável)
-- Preencher os [colchetes] da política (nome, contato, região do servidor, data) e revisar o texto (D12).
-- Definir o e-mail público de suporte.
-- Criar a chave de upload do Android e guardá-la em dois lugares.
+- Revisar o texto da política (D12; nome, contato e região já preenchidos em 05/12/2026; falta só a data, na publicação).
+- Garantir que `contato@nordri.com.br` existe e recebe mensagens.
 - Criar a conta de desenvolvedor da Google e verificar a identidade.
 - Escolher as capturas de tela e revisar a descrição da loja.
 - R6: consulta ao INPI antes de publicar.
