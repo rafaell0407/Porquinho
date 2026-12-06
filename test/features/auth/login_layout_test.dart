@@ -10,6 +10,7 @@ import 'package:porquinho/features/auth/auth_repository.dart';
 import 'package:porquinho/features/auth/login_screen.dart';
 import 'package:porquinho/features/auth/session_controller.dart';
 import 'package:porquinho/features/auth/widgets/login_hero.dart';
+import 'package:porquinho/shared/web/web_layout.dart';
 
 class _Auth implements AuthRepository {
   final _changes = StreamController<AuthUser?>.broadcast();
@@ -61,6 +62,9 @@ Future<void> _pump(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         sessionControllerProvider.overrideWithValue(session),
+        // Este arquivo testa o layout do celular/cartão; o login dividido da
+        // Web larga tem o seu em login_split_test.dart.
+        isWebPlatformProvider.overrideWithValue(false),
       ],
       child: MaterialApp(
         theme: NorteTheme.light(),

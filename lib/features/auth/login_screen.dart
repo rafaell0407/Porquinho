@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/norte_theme.dart';
+import '../../shared/web/web_layout.dart';
 
 import 'auth_models.dart';
 import 'auth_providers.dart';
 import 'widgets/google_g_icon.dart';
 import 'widgets/login_hero.dart';
+import 'widgets/login_wide_hero.dart';
+import 'widgets/open_page.dart';
 import 'widgets/login_panel.dart';
 
 /// Tela de login (RF001–RF002): e-mail e senha, Google, cadastro e
@@ -168,6 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       backgroundColor: scheme.surface,
       body: LayoutBuilder(
         builder: (context, c) {
+          if (isSplit(context, c.maxWidth)) return _splitPage(context);
           // Em telas largas (Web), a tela vira um cartão centralizado no
           // formato de celular.
           final wide = c.maxWidth > 600;
@@ -225,11 +229,77 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
+  /// Web em tela larga: cena à esquerda e formulário à direita.
+  bool isSplit(BuildContext context, double width) =>
+      ref.read(isWebPlatformProvider) && width >= WebBreakpoints.full;
+
+  Widget _splitPage(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        const Expanded(flex: 11, child: LoginWideHero()),
+        Expanded(
+          flex: 9,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              border: Border(left: BorderSide(color: scheme.outlineVariant)),
+            ),
+            child: LayoutBuilder(
+              builder: (context, c) => Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 24,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: math.max(0, c.maxHeight - 48 - 56),
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 400),
+                            child: _form(context, split: true),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 56,
+                    child: Center(
+                      child: TextButton(
+                        onPressed: () =>
+                            openSitePage('/politica-de-privacidade.html'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.onSurfaceVariant,
+                          minimumSize: const Size(48, 44),
+                          textStyle: const TextStyle(
+                            fontFamily: NorteTheme.fontFamily,
+                            fontSize: 13,
+                          ),
+                        ),
+                        child: const Text('Política de privacidade'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   InputDecoration _fieldDecoration(
     BuildContext context, {
     required String label,
     required IconData icon,
     Widget? suffix,
+    bool above = false,
   }) {
     final scheme = Theme.of(context).colorScheme;
     OutlineInputBorder border(Color color, [double width = 1]) =>
@@ -239,7 +309,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         );
     final line = scheme.outline.withValues(alpha: 0.45);
     return InputDecoration(
-      labelText: label,
+      labelText: above ? null : label,
+      hintText: above
+          ? switch (label) {
+              'E-mail' => 'voce@exemplo.com',
+              'Senha' => 'Sua senha',
+              _ => 'Digite a senha de novo',
+            }
+          : null,
+      hintStyle: TextStyle(color: scheme.onSurfaceVariant, fontSize: 16),
       floatingLabelBehavior: FloatingLabelBehavior.never,
       labelStyle: TextStyle(color: scheme.onSurfaceVariant, fontSize: 16),
       prefixIcon: Padding(
@@ -295,8 +373,46 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  Widget _form(BuildContext context) {
+  /// Rótulo acima do campo (formulário da Web larga), com ação opcional à
+  /// direita, na mesma linha.
+  Widget _above(
+    BuildContext context,
+    String label,
+    Widget field, {
+    Widget? trailing,
+  }) {
     final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurface.withValues(alpha: 0.85),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+        const SizedBox(height: 8),
+        field,
+      ],
+    );
+  }
+
+  Widget _form(BuildContext context, {bool split = false}) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget wrapField(
+      bool above,
+      String label,
+      Widget field, {
+      Widget? trailing,
+    }) => above ? _above(context, label, field, trailing: trailing) : field;
     const link = TextStyle(
       fontFamily: NorteTheme.fontFamily,
       fontWeight: FontWeight.w700,
@@ -309,9 +425,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         children: [
           Text(
             _creating ? 'Crie sua conta' : 'Bem-vindo ao Nordri',
-            textAlign: TextAlign.center,
+            textAlign: split ? TextAlign.start : TextAlign.center,
             style: TextStyle(
-              fontSize: 26,
+              fontSize: split ? 32 : 26,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
               color: scheme.onSurface,
@@ -322,75 +438,105 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             _creating
                 ? 'Informe seu e-mail e escolha uma senha.'
                 : 'Entre na sua conta para continuar.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 18),
-          TextFormField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.email],
-            style: TextStyle(fontSize: 16, color: scheme.onSurface),
-            decoration: _fieldDecoration(
-              context,
-              label: 'E-mail',
-              icon: Icons.mail_outline_rounded,
+            textAlign: split ? TextAlign.start : TextAlign.center,
+            style: TextStyle(
+              fontSize: split ? 16 : 15,
+              color: scheme.onSurfaceVariant,
             ),
-            validator: (v) => (v == null || !v.trim().contains('@'))
-                ? 'Informe um e-mail válido.'
-                : null,
           ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _password,
-            obscureText: _hidePassword,
-            textInputAction: _creating
-                ? TextInputAction.next
-                : TextInputAction.done,
-            autofillHints: [
-              _creating ? AutofillHints.newPassword : AutofillHints.password,
-            ],
-            style: TextStyle(fontSize: 16, color: scheme.onSurface),
-            decoration: _fieldDecoration(
-              context,
-              label: 'Senha',
-              icon: Icons.lock_outline_rounded,
-              suffix: Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: IconButton(
-                  tooltip: _hidePassword ? 'Mostrar senha' : 'Ocultar senha',
-                  color: scheme.onSurfaceVariant,
-                  icon: Icon(
-                    _hidePassword
-                        ? Icons.visibility_rounded
-                        : Icons.visibility_off_rounded,
-                  ),
-                  onPressed: () =>
-                      setState(() => _hidePassword = !_hidePassword),
-                ),
-              ),
-            ),
-            validator: (v) =>
-                (v == null || v.isEmpty) ? 'Informe a senha.' : null,
-            onFieldSubmitted: (_) => _creating || _busy ? null : _submit(),
-          ),
-          if (_creating) ...[
-            const SizedBox(height: 12),
+          SizedBox(height: split ? 28 : 18),
+          wrapField(
+            split,
+            'E-mail',
             TextFormField(
-              controller: _confirmPassword,
-              obscureText: _hidePassword,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.email],
               style: TextStyle(fontSize: 16, color: scheme.onSurface),
               decoration: _fieldDecoration(
                 context,
-                label: 'Repita a senha',
+                label: 'E-mail',
+                icon: Icons.mail_outline_rounded,
+                above: split,
+              ),
+              validator: (v) => (v == null || !v.trim().contains('@'))
+                  ? 'Informe um e-mail válido.'
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 12),
+          wrapField(
+            split,
+            'Senha',
+            trailing: split && !_creating
+                ? TextButton(
+                    onPressed: _busy ? null : _forgotPassword,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      foregroundColor: scheme.primary,
+                      textStyle: link.copyWith(fontSize: 14),
+                    ),
+                    child: const Text('Esqueci minha senha'),
+                  )
+                : null,
+            TextFormField(
+              controller: _password,
+              obscureText: _hidePassword,
+              textInputAction: _creating
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              autofillHints: [
+                _creating ? AutofillHints.newPassword : AutofillHints.password,
+              ],
+              style: TextStyle(fontSize: 16, color: scheme.onSurface),
+              decoration: _fieldDecoration(
+                context,
+                label: 'Senha',
                 icon: Icons.lock_outline_rounded,
+                above: split,
+                suffix: Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: IconButton(
+                    tooltip: _hidePassword ? 'Mostrar senha' : 'Ocultar senha',
+                    color: scheme.onSurfaceVariant,
+                    icon: Icon(
+                      _hidePassword
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
+                    ),
+                    onPressed: () =>
+                        setState(() => _hidePassword = !_hidePassword),
+                  ),
+                ),
               ),
               validator: (v) =>
-                  v != _password.text ? 'As senhas não são iguais.' : null,
-              onFieldSubmitted: (_) => _busy ? null : _submit(),
+                  (v == null || v.isEmpty) ? 'Informe a senha.' : null,
+              onFieldSubmitted: (_) => _creating || _busy ? null : _submit(),
+            ),
+          ),
+          if (_creating) ...[
+            const SizedBox(height: 12),
+            wrapField(
+              split,
+              'Repita a senha',
+              TextFormField(
+                controller: _confirmPassword,
+                obscureText: _hidePassword,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                style: TextStyle(fontSize: 16, color: scheme.onSurface),
+                decoration: _fieldDecoration(
+                  context,
+                  label: 'Repita a senha',
+                  icon: Icons.lock_outline_rounded,
+                  above: split,
+                ),
+                validator: (v) =>
+                    v != _password.text ? 'As senhas não são iguais.' : null,
+                onFieldSubmitted: (_) => _busy ? null : _submit(),
+              ),
             ),
           ],
           const SizedBox(height: 16),
@@ -455,7 +601,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ],
             ),
           ),
-          if (!_creating) ...[
+          if (split)
+            const SizedBox(height: 12)
+          else if (!_creating) ...[
             const SizedBox(height: 4),
             Center(
               child: TextButton(
