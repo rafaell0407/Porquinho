@@ -33,7 +33,16 @@ class WebFrame extends ConsumerWidget {
                   constraints: const BoxConstraints(
                     maxWidth: WebBreakpoints.contentMax,
                   ),
-                  child: child,
+                  // Na Web larga o título da tela fica à esquerda, junto ao
+                  // menu.
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      appBarTheme: Theme.of(
+                        context,
+                      ).appBarTheme.copyWith(centerTitle: false),
+                    ),
+                    child: child,
+                  ),
                 ),
               ),
             ),

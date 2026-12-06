@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/delete_account_flow.dart';
+import '../../features/auth/widgets/norte_mark.dart';
 import '../../features/auth/logout_flow.dart';
 import '../../features/sync/sync_providers.dart';
 import '../../features/transactions/transactions_screen.dart';
@@ -178,16 +179,8 @@ class _Brand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final mark = Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-        color: scheme.primary,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Icon(Icons.navigation, size: 18, color: scheme.onPrimary),
-    );
+    // Mesmo símbolo do login e do ícone do app (arco de bússola com seta).
+    final mark = NorteMark(size: compact ? 34 : 36);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Row(
