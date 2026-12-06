@@ -1,0 +1,10 @@
+{
+  // Publicação da Web (Entrega 80): só arquivos estáticos de build/web.
+  // Gerar antes: tooling/build_release.ps1 -Environment producao -Target web
+  // Enviar: npx wrangler deploy
+  "name": "nordri",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./build/web"
+  }
+}

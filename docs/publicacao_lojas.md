@@ -96,4 +96,4 @@ Pendências para este material virar publicação: URL pública da política e d
 - Garantir que `contato@nordri.com.br` existe e recebe mensagens.
 - Criar a conta de desenvolvedor da Google e verificar a identidade.
 - Escolher as capturas de tela e revisar a descrição da loja.
-- R6: consulta ao INPI antes de publicar.
+- R6: consulta ao INPI feita pelo responsável em 05/12/2026: "Nordri" está livre. Nada a fazer.

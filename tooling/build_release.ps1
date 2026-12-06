@@ -50,6 +50,7 @@ if ($Target -ne 'web') {
 if ($Check) { Write-Host "Configuração de $Environment/$Target válida."; exit 0 }
 
 $flutterArgs = @('build', $Target, '--release', "--dart-define-from-file=$envFile")
+if ($Target -eq 'web') { $flutterArgs += '--no-web-resources-cdn' }  # CanvasKit servido pelo próprio site (Entrega 80)
 if ($BuildName) { $flutterArgs += "--build-name=$BuildName" }
 if ($BuildNumber -gt 0) { $flutterArgs += "--build-number=$BuildNumber" }
 & flutter @flutterArgs
