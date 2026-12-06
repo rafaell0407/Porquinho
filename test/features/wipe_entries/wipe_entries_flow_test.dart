@@ -14,6 +14,7 @@ import 'package:porquinho/features/sync/sync_providers.dart';
 import 'package:porquinho/features/sync/sync_status.dart';
 import 'package:porquinho/features/wipe_entries/wipe_entries_flow.dart';
 import 'package:porquinho/features/wipe_entries/wipe_entries_gateway.dart';
+import 'package:porquinho/shared/web/web_layout.dart';
 
 import '../../support/period_gate_fake.dart';
 
@@ -108,6 +109,8 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // Fluxo pela aba Mais (pílula): vale no celular e na Web estreita.
+        isWebPlatformProvider.overrideWithValue(false),
         authRepositoryProvider.overrideWithValue(auth),
         sessionControllerProvider.overrideWithValue(session),
         wipeEntriesGatewayProvider.overrideWithValue(gateway),

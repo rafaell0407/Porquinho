@@ -15,6 +15,7 @@ import 'package:porquinho/features/auth/session_controller.dart';
 import 'package:porquinho/features/preferences/preferences_providers.dart';
 import 'package:porquinho/features/reports/screens/reports_home_screen.dart';
 import 'package:porquinho/shared/main_shell.dart';
+import 'package:porquinho/shared/web/web_layout.dart';
 
 const _user = AuthUser(id: 'u1', email: 'a@b.com');
 
@@ -59,6 +60,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // Este teste é da pílula (celular e Web estreita); o menu lateral
+          // da Web larga é coberto por web_frame_test.dart.
+          isWebPlatformProvider.overrideWithValue(false),
           authRepositoryProvider.overrideWithValue(auth),
           sessionControllerProvider.overrideWithValue(session),
           ...readyFinanceOverrides(),

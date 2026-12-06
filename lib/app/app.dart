@@ -37,6 +37,7 @@ import '../features/tools/screens/tools_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../features/sync/sync_indicator.dart';
 import '../shared/main_shell.dart';
+import '../shared/web/web_frame.dart';
 
 /// Rotas: `/login` sem sessão; `/nova-senha` após o link de recuperação;
 /// com sessão, as quatro abas `/` (Dashboard), `/ferramentas`, `/lancamentos`
@@ -74,106 +75,124 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/bloqueio', builder: (_, _) => const LockScreen()),
-      GoRoute(path: '/seguranca', builder: (_, _) => const SecurityScreen()),
-      GoRoute(path: '/categorias', builder: (_, _) => const CategoriesScreen()),
-      GoRoute(path: '/atencao', builder: (_, _) => const AttentionScreen()),
-      GoRoute(
-        path: '/periodo',
-        builder: (_, _) => const PeriodSettingsScreen(),
-      ),
-      reportsRoute(),
-      GoRoute(
-        path: CompoundInterestScreen.route,
-        builder: (_, _) => const CompoundInterestScreen(),
-      ),
-      GoRoute(
-        path: CompoundInterestScreen.withdrawalsRoute,
-        builder: (_, _) => const WithdrawalScreen(),
-      ),
-      GoRoute(
-        path: CashOrInstallmentsScreen.route,
-        builder: (_, _) => const CashOrInstallmentsScreen(),
-      ),
-      GoRoute(
-        path: CardBillsScreen.route,
-        builder: (_, _) => const CardBillsScreen(),
-      ),
-      GoRoute(
-        path: '/configuracao-inicial',
-        builder: (context, _) => OnboardingScreen(onExit: () => context.pop()),
-      ),
-      GoRoute(path: '/tema', builder: (_, _) => const ThemeScreen()),
-      GoRoute(path: '/exportar', builder: (_, _) => const ExportScreen()),
-      GoRoute(
-        path: ImportHomeScreen.route,
-        builder: (_, _) => const ImportHomeScreen(),
-        routes: [
-          GoRoute(
-            path: 'como-importar',
-            builder: (_, _) => const ImportGuideScreen(),
-          ),
-          GoRoute(
-            path: 'nova',
-            builder: (_, state) => ImportWizardScreen(
-              resume: state.extra is ImportResumeRequest
-                  ? state.extra! as ImportResumeRequest
-                  : null,
-            ),
-          ),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) =>
-                ImportBatchScreen(batchId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/recorrencias',
-        builder: (_, _) => const RecurrencesScreen(),
-      ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: '/nova-senha',
         builder: (_, _) => const NewPasswordScreen(),
       ),
-      StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => PeriodGate(
-          child: MainShell(
-            navigationShell: shell,
-            banner: const SyncIndicator(),
+      // Tudo com sessão fica na moldura: na Web larga ganha o menu lateral;
+      // no celular a moldura não muda nada.
+      ShellRoute(
+        builder: (_, state, child) =>
+            WebFrame(location: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: '/seguranca',
+            builder: (_, _) => const SecurityScreen(),
           ),
-        ),
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: '/', builder: (_, _) => const DashboardScreen()),
-            ],
+          GoRoute(
+            path: '/categorias',
+            builder: (_, _) => const CategoriesScreen(),
           ),
-          StatefulShellBranch(
+          GoRoute(path: '/atencao', builder: (_, _) => const AttentionScreen()),
+          GoRoute(
+            path: '/periodo',
+            builder: (_, _) => const PeriodSettingsScreen(),
+          ),
+          reportsRoute(),
+          GoRoute(
+            path: CompoundInterestScreen.route,
+            builder: (_, _) => const CompoundInterestScreen(),
+          ),
+          GoRoute(
+            path: CompoundInterestScreen.withdrawalsRoute,
+            builder: (_, _) => const WithdrawalScreen(),
+          ),
+          GoRoute(
+            path: CashOrInstallmentsScreen.route,
+            builder: (_, _) => const CashOrInstallmentsScreen(),
+          ),
+          GoRoute(
+            path: CardBillsScreen.route,
+            builder: (_, _) => const CardBillsScreen(),
+          ),
+          GoRoute(
+            path: '/configuracao-inicial',
+            builder: (context, _) =>
+                OnboardingScreen(onExit: () => context.pop()),
+          ),
+          GoRoute(path: '/tema', builder: (_, _) => const ThemeScreen()),
+          GoRoute(path: '/exportar', builder: (_, _) => const ExportScreen()),
+          GoRoute(
+            path: ImportHomeScreen.route,
+            builder: (_, _) => const ImportHomeScreen(),
             routes: [
               GoRoute(
-                path: '/ferramentas',
-                builder: (_, _) => const ToolsScreen(),
+                path: 'como-importar',
+                builder: (_, _) => const ImportGuideScreen(),
+              ),
+              GoRoute(
+                path: 'nova',
+                builder: (_, state) => ImportWizardScreen(
+                  resume: state.extra is ImportResumeRequest
+                      ? state.extra! as ImportResumeRequest
+                      : null,
+                ),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    ImportBatchScreen(batchId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/recorrencias',
+            builder: (_, _) => const RecurrencesScreen(),
+          ),
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => PeriodGate(
+              child: MainShell(
+                navigationShell: shell,
+                banner: const SyncIndicator(),
+              ),
+            ),
+            branches: [
+              StatefulShellBranch(
                 routes: [
                   GoRoute(
-                    path: 'personalizar',
-                    builder: (_, _) => const ManageToolsScreen(),
+                    path: '/',
+                    builder: (_, _) => const DashboardScreen(),
                   ),
                 ],
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/lancamentos',
-                builder: (_, _) => const TransactionsScreen(),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/ferramentas',
+                    builder: (_, _) => const ToolsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'personalizar',
+                        builder: (_, _) => const ManageToolsScreen(),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: '/mais', builder: (_, _) => const MoreScreen()),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/lancamentos',
+                    builder: (_, _) => const TransactionsScreen(),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(path: '/mais', builder: (_, _) => const MoreScreen()),
+                ],
+              ),
             ],
           ),
         ],

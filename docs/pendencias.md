@@ -48,6 +48,8 @@ Regras: cada item tem ID fixo (não reaproveitar). Concluiu → apagar a linha e
 | M7 | Levar Itens de atenção, Recorrências e Exportar também para o catálogo de Ferramentas (hoje só em Mais) | 13/11/2026, mesma referência |
 | M8 | Exportação fiel para ida e volta: id da série de recorrência, ícone e cor das categorias e opção de arquivo único combinado (permitiria importar a conta inteira numa importação só) | 18/11/2026, D30 (planejamento da importação CSV) |
 | M9 | Recorrência só para frente: gerador (app e servidor) deixaria de preencher meses vazios desde o início do modelo, permitindo limpar ocorrências apagadas com mais de 12 meses (hoje ficam enquanto o modelo existir) | 19/11/2026, X-A (retenção D15) |
+| M10 | Login da Web em tela larga dividido (proposta A, 05/12/2026; protótipo https://claude.ai/artifact/F7fEaFCwZhwNC3iU9cC6Cm). **Implementado em 05/12/2026, aguarda validação do responsável**: a partir de 1024 px na Web, cena à esquerda e formulário à direita (`login_wide_hero.dart`, `login_screen.dart`); de 600 a 1024 px e no celular nada mudou. Testes: `login_split_test.dart` (10), suíte `test/features/auth` (70) e Web (10) passando; `flutter analyze` limpo. Cena reaproveitada da atual (ampliada); versão maior só se o responsável tiver a imagem de referência 1024x1536 | 05/12/2026, responsável |
+| M11 | Tela de histórico de alterações de um lançamento (a auditoria já existe no banco, mas sem tela). Constava no protótipo da Web larga; o link foi retirado e não foi implementado | 05/12/2026, plano da Web em tela larga |
 | M4 | Itens de `requisitos.md` §12 (contas, cartão detalhado, carteira, compartilhamento, importação de outros formatos; CSV aprovado no RF030) | baseline v0.5 |
 
 Novas ideias: acrescentar linha com data e origem.

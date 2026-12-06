@@ -434,24 +434,36 @@ class _ToolGrid extends StatelessWidget {
   static const _gap = 10.0;
   static const _minWidth = 150.0;
 
+  /// Em telas largas (Web com menu lateral) os cartões ficam maiores, com
+  /// mais respiro, em até três colunas.
+  static const _wideFrom = 760.0;
+  static const _wideGap = 20.0;
+  static const _wideMinWidth = 300.0;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = ((constraints.maxWidth + _gap) ~/ (_minWidth + _gap))
-            .clamp(1, 4);
+        final wide = constraints.maxWidth >= _wideFrom;
+        final gap = wide ? _wideGap : _gap;
+        final columns = wide
+            ? ((constraints.maxWidth + gap) ~/ (_wideMinWidth + gap)).clamp(
+                1,
+                3,
+              )
+            : ((constraints.maxWidth + gap) ~/ (_minWidth + gap)).clamp(1, 4);
         final rows = <Widget>[];
         for (var i = 0; i < tools.length; i += columns) {
           final slice = tools.skip(i).take(columns).toList();
           rows.add(
             Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : _gap),
+              padding: EdgeInsets.only(top: i == 0 ? 0 : gap),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var c = 0; c < columns; c++) ...[
-                      if (c > 0) const SizedBox(width: _gap),
+                      if (c > 0) SizedBox(width: gap),
                       Expanded(
                         child: c < slice.length
                             ? ToolCard(

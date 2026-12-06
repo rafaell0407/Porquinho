@@ -9,6 +9,7 @@ import 'package:porquinho/features/auth/auth_providers.dart';
 import 'package:porquinho/features/auth/auth_repository.dart';
 import 'package:porquinho/features/auth/delete_account_flow.dart';
 import 'package:porquinho/features/auth/session_controller.dart';
+import 'package:porquinho/shared/web/web_layout.dart';
 
 import '../../support/period_gate_fake.dart';
 
@@ -55,6 +56,8 @@ Future<_Auth> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // Fluxo pela aba Mais (pílula): vale no celular e na Web estreita.
+        isWebPlatformProvider.overrideWithValue(false),
         authRepositoryProvider.overrideWithValue(auth),
         sessionControllerProvider.overrideWithValue(session),
         deleteAccountRpcProvider.overrideWithValue(rpc),

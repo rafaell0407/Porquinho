@@ -9,6 +9,7 @@ import 'package:porquinho/features/auth/auth_models.dart';
 import 'package:porquinho/features/auth/auth_providers.dart';
 import 'package:porquinho/features/auth/auth_repository.dart';
 import 'package:porquinho/features/auth/session_controller.dart';
+import 'package:porquinho/shared/web/web_layout.dart';
 
 const _user = AuthUser(id: 'u1', email: 'a@b.com');
 
@@ -65,6 +66,8 @@ Future<_FakeAuth> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // Fluxo pela aba Mais (pílula): vale no celular e na Web estreita.
+        isWebPlatformProvider.overrideWithValue(false),
         authRepositoryProvider.overrideWithValue(auth),
         sessionControllerProvider.overrideWithValue(session),
         ...readyFinanceOverrides(),

@@ -10,7 +10,14 @@ import '../entries/entry_providers.dart';
 import '../periods/period_navigation.dart';
 import '../periods/period_providers.dart';
 import '../sync/sync_providers.dart';
+import '../../shared/web/web_layout.dart';
+import '../categories/category_appearance.dart';
+import '../categories/category_providers.dart';
+import '../categories/category_service.dart' show CategoryData;
+import '../reports/reports_providers.dart';
 import '../transactions/transactions_screen.dart';
+
+part 'dashboard_wide.dart';
 
 /// Dashboard: dinheiro livre do período e sua composição (receitas, despesas
 /// e investimentos; decisão D1 da Fase 7, revisa a D9 da Fase 4). Nenhum
@@ -21,6 +28,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (isWebWide(context, ref)) return const _WideDashboard();
     final view = ref.watch(selectedPeriodProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Dashboard')),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data_access.dart';
@@ -28,19 +29,30 @@ import 'entry_service.dart';
 /// No modo investimento (D10) é o mesmo formulário da despesa, só com os campos
 /// que se aplicam: valor e data (D2).
 class EntryFormScreen extends ConsumerStatefulWidget {
-  const EntryFormScreen({required this.kind, this.existing, super.key})
-    : existingInvestment = null,
-      isInvestment = false;
+  const EntryFormScreen({
+    required this.kind,
+    this.existing,
+    this.asPanel = false,
+    super.key,
+  }) : existingInvestment = null,
+       isInvestment = false;
 
-  const EntryFormScreen.investment({this.existingInvestment, super.key})
-    : kind = EntryKind.expense,
-      existing = null,
-      isInvestment = true;
+  const EntryFormScreen.investment({
+    this.existingInvestment,
+    this.asPanel = false,
+    super.key,
+  }) : kind = EntryKind.expense,
+       existing = null,
+       isInvestment = true;
 
   final EntryKind kind;
   final EntryRecord? existing;
   final bool isInvestment;
   final InvestmentRecord? existingInvestment;
+
+  /// Aberto no painel lateral da Web larga: Esc/clique fora perguntam antes
+  /// de descartar alterações, e Ctrl+Enter salva.
+  final bool asPanel;
 
   @override
   ConsumerState<EntryFormScreen> createState() => _EntryFormScreenState();
@@ -108,6 +120,55 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
     _paidOn = today;
     _categoryId = e?.categoryId;
     _subcategoryId = e?.subcategoryId;
+    _initial = _snapshot();
+  }
+
+  /// Estado dos campos ao abrir, para saber se há algo a descartar.
+  late final Object _initial;
+
+  Object _snapshot() => (
+    _type,
+    _amount.text,
+    _description.text,
+    _date,
+    _dueOn,
+    _alreadyPaid,
+    _repeat,
+    _frequency,
+    _variable,
+    _alreadyReceived,
+    _categoryId,
+    _subcategoryId,
+  );
+
+  bool get _hasChanges => _snapshot() != _initial;
+
+  /// Fechar o painel: se há alterações não salvas, pede confirmação.
+  Future<void> _closePanel() async {
+    if (_saving) return;
+    if (_hasChanges) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Descartar alterações?'),
+          content: const Text('O que você preencheu ainda não foi salvo.'),
+          actions: [
+            TextButton(
+              key: const Key('continuar-editando'),
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Continuar editando'),
+            ),
+            FilledButton(
+              key: const Key('descartar-alteracoes'),
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Descartar'),
+            ),
+          ],
+        ),
+      );
+      if (discard != true) return;
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -421,7 +482,7 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
       theme,
     ).copyWith(color: scheme.onSurfaceVariant);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -712,6 +773,21 @@ class _EntryFormScreenState extends ConsumerState<EntryFormScreen> {
             ],
           ),
         ),
+      ),
+    );
+    if (!widget.asPanel) return scaffold;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _closePanel();
+      },
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.enter, control: true): () {
+            if (!_saving) _save();
+          },
+        },
+        child: scaffold,
       ),
     );
   }

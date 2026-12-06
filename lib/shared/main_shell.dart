@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/transactions/transactions_screen.dart';
+import 'web/web_layout.dart';
 
 /// Estrutura da navegação principal: barra inferior em pílula com Home,
 /// Ferramentas, Adicionar (+), Lançamentos e Mais. Home, Ferramentas,
@@ -47,7 +48,7 @@ class MainShell extends ConsumerWidget {
 /// Barra em pílula, solta das bordas; o "+" fica elevado no centro. Usada no
 /// shell principal e nas telas de ferramenta abertas por cima dele (ex.:
 /// Relatórios, com Ferramentas selecionada).
-class NorteNavBar extends StatelessWidget {
+class NorteNavBar extends ConsumerWidget {
   const NorteNavBar({
     required this.onTab,
     required this.onAdd,
@@ -65,7 +66,9 @@ class NorteNavBar extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Na Web larga a navegação é o menu lateral (WebFrame), sem a pílula.
+    if (isWebWide(context, ref)) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(

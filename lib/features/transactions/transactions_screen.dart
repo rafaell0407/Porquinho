@@ -8,6 +8,7 @@ import '../../core/domain/money.dart';
 import '../categories/category_appearance.dart';
 import '../categories/category_models.dart';
 import '../categories/category_providers.dart';
+import '../categories/category_service.dart' show CategoryData;
 import '../entries/entry_form_screen.dart';
 import '../entries/entry_models.dart';
 import '../entries/entry_providers.dart';
@@ -20,6 +21,11 @@ import '../periods/period_providers.dart';
 import '../recurrence/recurrence_edit_screen.dart';
 import '../recurrence/recurrence_providers.dart';
 import '../recurrence/recurrences_screen.dart';
+import '../../shared/web/side_panel.dart';
+import '../../shared/web/web_shortcuts.dart' show searchFocusProvider;
+import '../../shared/web/web_layout.dart';
+
+part 'transactions_wide.dart';
 
 /// Filtro por tipo (decisão D12; categoria e status ficam para a Fase 7).
 enum EntryFilter {
@@ -84,6 +90,7 @@ class TransactionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (isWebWide(context, ref)) return const _WideTransactions();
     final view = ref.watch(selectedPeriodProvider);
     final filter = ref.watch(entryFilterProvider);
     final sort = ref.watch(entrySortProvider);
@@ -187,6 +194,21 @@ class TransactionsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Novo lançamento: no celular (e Web estreita) escolhe o tipo num menu
+/// inferior e abre o formulário; na Web larga abre o painel lateral.
+Future<void> openNewEntry(BuildContext context, WidgetRef ref) {
+  if (isWebWide(context, ref)) {
+    return openFormSurface<bool>(
+      context,
+      ref,
+      panelLabel: 'Novo lançamento',
+      builder: (asPanel) =>
+          EntryFormScreen(kind: EntryKind.expense, asPanel: asPanel),
+    );
+  }
+  return showNewEntryChooser(context, ref);
 }
 
 /// Escolhe o tipo (receita, despesa, investimento) e abre o formulário.
@@ -373,10 +395,19 @@ class _Row {
 }
 
 class _EntryList extends ConsumerWidget {
-  const _EntryList({required this.filter, required this.sort});
+  const _EntryList({
+    required this.filter,
+    required this.sort,
+    this.wide = false,
+    this.showDetail = false,
+  });
 
   final EntryFilter filter;
   final EntrySort sort;
+
+  /// Web larga: tabela em vez da lista.
+  final bool wide;
+  final bool showDetail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -466,6 +497,14 @@ class _EntryList extends ConsumerWidget {
         lastDay = day;
       }
       items.add(row);
+    }
+    if (wide) {
+      return _EntryTable(
+        items: items,
+        cats: cats,
+        sort: sort,
+        showDetail: showDetail,
+      );
     }
     return RefreshIndicator(
       onRefresh: () async => refreshFinanceData(ref),
@@ -699,77 +738,84 @@ class _InvestmentTile extends ConsumerWidget {
       builder: (sheet) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!investment.cancelled) ...[
-              ListTile(
-                key: const Key('acao-editar'),
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(
-                  investment.isRecurring ? 'Editar só esta' : 'Editar',
-                ),
-                onTap: () async {
-                  Navigator.pop(sheet);
-                  await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(
-                      builder: (_) => EntryFormScreen.investment(
-                        existingInvestment: investment,
-                      ),
-                    ),
-                  );
-                },
-              ),
-              if (investment.isRecurring) ...[
-                ListTile(
-                  key: const Key('acao-editar-recorrencia'),
-                  leading: const Icon(Icons.repeat),
-                  title: const Text('Editar a recorrência'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _withTemplate(
-                      context,
-                      ref,
-                      (t) => Navigator.of(context).push<bool>(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              InvestmentRecurrenceEditScreen(template: t),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  key: const Key('acao-parar-recorrencia'),
-                  leading: const Icon(Icons.stop_circle_outlined),
-                  title: const Text('Parar de repetir'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _withTemplate(
-                      context,
-                      ref,
-                      (t) => confirmStopInvestmentRecurrence(context, ref, t),
-                    );
-                  },
-                ),
-              ],
-              ListTile(
-                key: const Key('acao-cancelar'),
-                leading: const Icon(Icons.delete_outline),
-                title: const Text('Apagar investimento'),
-                onTap: () {
-                  Navigator.pop(sheet);
-                  _cancel(context, ref);
-                },
-              ),
-            ] else
-              const ListTile(
-                title: Text('Investimento apagado'),
-                subtitle: Text('Não entra no dinheiro livre.'),
-              ),
-          ],
+          children: _actionTiles(context, ref, () => Navigator.pop(sheet)),
         ),
       ),
     );
   }
+
+  /// Ações do item (menu inferior no celular, painel de detalhe na Web
+  /// larga). [close] fecha o menu que as contém, se houver.
+  List<Widget> _actionTiles(
+    BuildContext context,
+    WidgetRef ref,
+    VoidCallback close,
+  ) => [
+    if (!investment.cancelled) ...[
+      ListTile(
+        key: const Key('acao-editar'),
+        leading: const Icon(Icons.edit_outlined),
+        title: Text(investment.isRecurring ? 'Editar só esta' : 'Editar'),
+        onTap: () async {
+          close();
+          await openFormSurface<bool>(
+            context,
+            ref,
+            panelLabel: 'Editar investimento',
+            builder: (asPanel) => EntryFormScreen.investment(
+              asPanel: asPanel,
+              existingInvestment: investment,
+            ),
+          );
+        },
+      ),
+      if (investment.isRecurring) ...[
+        ListTile(
+          key: const Key('acao-editar-recorrencia'),
+          leading: const Icon(Icons.repeat),
+          title: const Text('Editar a recorrência'),
+          onTap: () {
+            close();
+            _withTemplate(
+              context,
+              ref,
+              (t) => Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => InvestmentRecurrenceEditScreen(template: t),
+                ),
+              ),
+            );
+          },
+        ),
+        ListTile(
+          key: const Key('acao-parar-recorrencia'),
+          leading: const Icon(Icons.stop_circle_outlined),
+          title: const Text('Parar de repetir'),
+          onTap: () {
+            close();
+            _withTemplate(
+              context,
+              ref,
+              (t) => confirmStopInvestmentRecurrence(context, ref, t),
+            );
+          },
+        ),
+      ],
+      ListTile(
+        key: const Key('acao-cancelar'),
+        leading: const Icon(Icons.delete_outline),
+        title: const Text('Apagar investimento'),
+        onTap: () {
+          close();
+          _cancel(context, ref);
+        },
+      ),
+    ] else
+      const ListTile(
+        title: Text('Investimento apagado'),
+        subtitle: Text('Não entra no dinheiro livre.'),
+      ),
+  ];
 
   Future<void> _withTemplate(
     BuildContext context,
@@ -842,6 +888,10 @@ Future<void> showEntryActions(
   WidgetRef ref,
   EntryRecord entry,
 ) => _EntryTile(entry: entry)._showActions(context, ref);
+
+/// Pede a data e marca a despesa como paga (usado pela Home na Web larga).
+Future<void> payEntry(BuildContext context, WidgetRef ref, EntryRecord entry) =>
+    _EntryTile(entry: entry)._pay(context, ref);
 
 class _EntryTile extends ConsumerWidget {
   const _EntryTile({required this.entry, this.category, this.subcategory});
@@ -920,107 +970,117 @@ class _EntryTile extends ConsumerWidget {
       builder: (sheet) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!entry.isCancelled) ...[
-              if (entry.isPendingIncome)
-                ListTile(
-                  key: const Key('acao-receber'),
-                  leading: const Icon(Icons.download_done_outlined),
-                  title: const Text('Confirmar recebimento'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _receive(context, ref);
-                  },
-                ),
-              if (entry.isRecurring && entry.amount == null)
-                ListTile(
-                  key: const Key('acao-informar-valor'),
-                  leading: const Icon(Icons.attach_money),
-                  title: const Text('Informar valor'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _informAmount(context, ref);
-                  },
-                ),
-              ListTile(
-                key: const Key('acao-editar'),
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(entry.isRecurring ? 'Editar só esta' : 'Editar'),
-                onTap: () async {
-                  Navigator.pop(sheet);
-                  await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          EntryFormScreen(kind: entry.kind, existing: entry),
-                    ),
-                  );
-                },
-              ),
-              if (entry.kind == EntryKind.expense && entry.amount != null)
-                ListTile(
-                  key: const Key('acao-pagar'),
-                  leading: const Icon(Icons.check_circle_outline),
-                  title: Text(
-                    entry.isPaid
-                        ? 'Corrigir data do pagamento'
-                        : 'Marcar como paga',
-                  ),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _pay(context, ref);
-                  },
-                ),
-              if (entry.isRecurring) ...[
-                ListTile(
-                  key: const Key('acao-editar-recorrencia'),
-                  leading: const Icon(Icons.repeat),
-                  title: const Text('Editar a recorrência'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _withTemplate(
-                      context,
-                      ref,
-                      (t) => Navigator.of(context).push<bool>(
-                        MaterialPageRoute(
-                          builder: (_) => RecurrenceEditScreen(template: t),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  key: const Key('acao-parar-recorrencia'),
-                  leading: const Icon(Icons.stop_circle_outlined),
-                  title: const Text('Parar de repetir'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _withTemplate(
-                      context,
-                      ref,
-                      (t) => confirmStopRecurrence(context, ref, t),
-                    );
-                  },
-                ),
-              ],
-              ListTile(
-                key: const Key('acao-cancelar'),
-                leading: const Icon(Icons.delete_outline),
-                title: const Text('Apagar lançamento'),
-                onTap: () {
-                  Navigator.pop(sheet);
-                  _cancel(context, ref);
-                },
-              ),
-            ] else
-              const ListTile(
-                title: Text('Lançamento apagado'),
-                subtitle: Text('Não entra no dinheiro livre.'),
-              ),
-          ],
+          children: _actionTiles(context, ref, () => Navigator.pop(sheet)),
         ),
       ),
     );
   }
+
+  /// Ações do lançamento (menu inferior no celular, painel de detalhe na Web
+  /// larga). [close] fecha o menu que as contém, se houver.
+  List<Widget> _actionTiles(
+    BuildContext context,
+    WidgetRef ref,
+    VoidCallback close,
+  ) => [
+    if (!entry.isCancelled) ...[
+      if (entry.isPendingIncome)
+        ListTile(
+          key: const Key('acao-receber'),
+          leading: const Icon(Icons.download_done_outlined),
+          title: const Text('Confirmar recebimento'),
+          onTap: () {
+            close();
+            _receive(context, ref);
+          },
+        ),
+      if (entry.isRecurring && entry.amount == null)
+        ListTile(
+          key: const Key('acao-informar-valor'),
+          leading: const Icon(Icons.attach_money),
+          title: const Text('Informar valor'),
+          onTap: () {
+            close();
+            _informAmount(context, ref);
+          },
+        ),
+      ListTile(
+        key: const Key('acao-editar'),
+        leading: const Icon(Icons.edit_outlined),
+        title: Text(entry.isRecurring ? 'Editar só esta' : 'Editar'),
+        onTap: () async {
+          close();
+          await openFormSurface<bool>(
+            context,
+            ref,
+            panelLabel: 'Editar lançamento',
+            builder: (asPanel) => EntryFormScreen(
+              kind: entry.kind,
+              existing: entry,
+              asPanel: asPanel,
+            ),
+          );
+        },
+      ),
+      if (entry.kind == EntryKind.expense && entry.amount != null)
+        ListTile(
+          key: const Key('acao-pagar'),
+          leading: const Icon(Icons.check_circle_outline),
+          title: Text(
+            entry.isPaid ? 'Corrigir data do pagamento' : 'Marcar como paga',
+          ),
+          onTap: () {
+            close();
+            _pay(context, ref);
+          },
+        ),
+      if (entry.isRecurring) ...[
+        ListTile(
+          key: const Key('acao-editar-recorrencia'),
+          leading: const Icon(Icons.repeat),
+          title: const Text('Editar a recorrência'),
+          onTap: () {
+            close();
+            _withTemplate(
+              context,
+              ref,
+              (t) => Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => RecurrenceEditScreen(template: t),
+                ),
+              ),
+            );
+          },
+        ),
+        ListTile(
+          key: const Key('acao-parar-recorrencia'),
+          leading: const Icon(Icons.stop_circle_outlined),
+          title: const Text('Parar de repetir'),
+          onTap: () {
+            close();
+            _withTemplate(
+              context,
+              ref,
+              (t) => confirmStopRecurrence(context, ref, t),
+            );
+          },
+        ),
+      ],
+      ListTile(
+        key: const Key('acao-cancelar'),
+        leading: const Icon(Icons.delete_outline),
+        title: const Text('Apagar lançamento'),
+        onTap: () {
+          close();
+          _cancel(context, ref);
+        },
+      ),
+    ] else
+      const ListTile(
+        title: Text('Lançamento apagado'),
+        subtitle: Text('Não entra no dinheiro livre.'),
+      ),
+  ];
 
   Future<void> _run(
     BuildContext context,

@@ -32,7 +32,7 @@ O produto não fará controle de saldos bancários, não manterá módulo de con
 3. Autenticação por Google e por e-mail/senha.
 4. Confirmação de e-mail para cadastro tradicional e recuperação de senha.
 5. Bloqueio opcional por PIN ou biometria no aplicativo móvel, solicitado ao abrir o app quando ativado.
-6. Navegação principal com quatro áreas (Home, Ferramentas, Lançamentos e Mais) e o botão Adicionar (+) no centro da barra inferior.
+6. Navegação principal com quatro áreas (Home, Ferramentas, Lançamentos e Mais) e o botão Adicionar (+) no centro da barra inferior. Na Web em tela larga (a partir de 600 px; exceção aprovada em 05/12/2026) a barra vira menu lateral com as mesmas áreas, "Novo lançamento" no topo e os itens de Mais distribuídos nele e em "Sua conta"; no celular e na Web estreita continua a barra inferior.
 7. Cadastro de receitas avulsas, com data de recebimento informada pelo usuário (passada ou futura — decisão de 10/11/2026).
 8. Cadastro de receitas recorrentes mensais, com valores fixos ou variáveis; ocorrência pendente até confirmação do recebimento.
 9. Cadastro de despesas avulsas e recorrentes mensais, com valores fixos ou variáveis.
@@ -91,7 +91,7 @@ Casais ou famílias poderão compartilhar um planejamento financeiro em versão 
 
 ## 5. Navegação e módulos funcionais
 
-A navegação principal terá somente (barra inferior: Home, Ferramentas, Adicionar +, Lançamentos e Mais — 13/11/2026):
+A navegação principal terá somente (barra inferior: Home, Ferramentas, Adicionar +, Lançamentos e Mais — 13/11/2026; na Web em tela larga, menu lateral com as mesmas áreas — 05/12/2026):
 
 - **Home (Dashboard):** período selecionado, dinheiro livre do período e visão resumida de receitas, despesas e investimentos.
 - **Ferramentas:** catálogo personalizável de ferramentas financeiras (o usuário escolhe, ordena e restaura "Suas ferramentas"; as demais ficam em "Outras ferramentas"). Os cinco relatórios (RF025, §13.7) são uma ferramenta deste catálogo. Ferramentas futuras são simulações independentes, sem criar lançamentos, e cada uma precisa de aprovação própria. Exceção: a Gestão de Faturas de Cartões (RF029) grava dados próprios, também sem criar lançamentos.
