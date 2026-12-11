@@ -3,6 +3,7 @@
 Só o schema vigente. Modelo conceitual, justificativas e status históricos: `historico/banco_de_dados_v05_completo.md`.
 
 ## 1. Convenções
+- RLS: cada tabela tem a política de leitura `porquinho_read_own` (`SELECT`, papel `authenticated`, `owner_id = (select auth.uid())`; o `(select ...)` vem da migration `20261211000100`, T18, para o Postgres avaliar uma vez por consulta); escrita só pelas RPCs.
 - IDs UUID criados no cliente. Tabelas remotas: `owner_id` + PK `(owner_id, id)`; FKs compostas com `owner_id` (impede referência entre usuários); `ON DELETE RESTRICT`.
 - Registros mutáveis: `version`, `created_at`, `updated_at`. Cancelar não apaga na hora: o cancelado é apagado fisicamente só pela limpeza de retenção (12 meses, D15/RN029), e a auditoria também tem retenção de 12 meses (RN030).
 - Centavos: `BIGINT >= 0` no PostgreSQL; `TEXT` decimal no SQLite (→ `BigInt`). Zero válido; `NULL` só em ocorrência variável ainda sem valor.

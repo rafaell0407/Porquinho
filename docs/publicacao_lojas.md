@@ -50,13 +50,13 @@ Pendências para este material virar publicação: URL pública da política e d
   > • Relatórios por categoria, por período e evolução do dinheiro livre
   > • Ferramentas: calculadora de juros compostos, à vista ou parcelado, gestão de faturas de cartões
   > • Bloqueio por PIN ou biometria
-  > • Exporte e importe seus dados em CSV (pela versão Web)
+  > • Exporte seus dados em CSV; a importação de CSV é feita pela versão Web
   >
   > O Nordri não se conecta ao seu banco e não mostra saldo bancário: você registra, ele calcula. Sem anúncios.
   >
   > Seus dados são só seus: ficam isolados por conta e você pode excluí-la a qualquer momento pelo app.
-- **Revisar antes de usar:** o texto só pode citar o que existe e está validado; ferramentas e importação/exportação refletem o estado de hoje.
-- **Imagens:** ícone 512×512 PNG (gerar de `web/icons/Icon-512.png`), gráfico de recursos 1024×500, no mínimo 2 capturas de telefone (recomendado 4–8: Home, Lançamentos, Relatórios, Ferramentas, tema escuro e claro). Capturas feitas no emulador com **dados fictícios**, nunca de conta real.
+- **Revisado em 11/12/2026** contra o app (mapa de telas e manifesto): todos os itens existem; a linha de exportar/importar foi corrigida (a exportação CSV existe no app, a importação só na Web). O texto só pode citar o que existe e está validado; revisar de novo se algo mudar.
+- **Imagens prontas (11/12/2026), em `docs/loja_play/`:** `icone_512.png`, `grafico_destaque_1024x500.png` e 6 capturas de celular (`01`–`06`: Home, Lançamentos, Ferramentas e Relatórios no tema claro; Home e Lançamentos no escuro), 1110×2220 (proporção 2:1, o máximo aceito), sem a barra de status, feitas em build de release no emulador com conta e dados fictícios (Supabase local). A Home ficou com poucos elementos (sem cartões de atenção e "a receber") por causa dos dados de exemplo; refazer com mais dados se quiser uma captura mais cheia. **Imagem de referência antiga abaixo (requisitos):** ícone 512×512 PNG (gerar de `web/icons/Icon-512.png`), gráfico de recursos 1024×500, no mínimo 2 capturas de telefone (recomendado 4–8: Home, Lançamentos, Relatórios, Ferramentas, tema escuro e claro). Capturas feitas no emulador com **dados fictícios**, nunca de conta real.
 - **Contato:** e-mail de suporte público (ex.: `contato@nordri.com.br`) e site.
 
 ### 3.3 Segurança dos dados (formulário "Data safety") — rascunho de respostas
@@ -71,6 +71,7 @@ Pendências para este material virar publicação: URL pública da política e d
 | Usuário pode pedir exclusão | Sim: no app (Mais → Excluir conta) e pela página web de exclusão |
 | Dados de localização, contatos, fotos, saúde | Não coleta |
 | Anúncios | Não |
+| Chamadas a outros serviços | A calculadora "À vista ou parcelado" busca a taxa pública (CDI/Selic) no Banco Central, sem enviar nenhum dado do usuário; não há SDK de anúncios, de análise (analytics) nem de relatório de falhas de terceiros no app (`pubspec.yaml` conferido em 11/12/2026) |
 
 ### 3.4 Declarações e formulários
 - **URL da política de privacidade** (a pública da Web) e **URL de exclusão de conta** (obrigatória para apps com conta).
@@ -78,8 +79,8 @@ Pendências para este material virar publicação: URL pública da política e d
 - **Público-alvo:** adultos (18+); não é voltado a crianças.
 - **Anúncios:** "não contém".
 - **Recursos financeiros (declaração de apps financeiros):** o app é de controle pessoal; **não** oferece empréstimo, não movimenta dinheiro, não é corretora nem faz aconselhamento. Marcar a opção que descreve "gestão financeira pessoal / ferramentas, sem serviços financeiros" (**confirmar** as opções atuais). As calculadoras são simulações educativas; manter os avisos já exibidos no app.
-- **Permissões sensíveis:** nenhuma das usadas é restrita. `POST_NOTIFICATIONS` (alertas de vencimento) e `RECEIVE_BOOT_COMPLETED` (reagendar alertas após reiniciar) justificadas na ficha se pedido.
-- **Acesso ao app para revisão:** conta de teste da Google (e-mail e senha de uma conta **só para revisão**, com dados fictícios), informada no campo de instruções de acesso.
+- **Permissões sensíveis (conferidas no manifesto em 11/12/2026: `INTERNET`, `USE_BIOMETRIC`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`):** nenhuma das usadas é restrita. `POST_NOTIFICATIONS` (alertas de vencimento) e `RECEIVE_BOOT_COMPLETED` (reagendar alertas após reiniciar) justificadas na ficha se pedido.
+- **Acesso ao app para revisão:** conta de teste (e-mail e senha de uma conta **só para revisão**, com dados fictícios), informada no campo de instruções de acesso. O login por e-mail e senha serve; não precisa ser conta Google. Criar essa conta **na produção** na hora do envio (a conta usada nas capturas existe só no Supabase local).
 - **Exportação de apps / assinatura do Play (Play App Signing):** aceitar; enviar o `.aab` assinado com a chave de upload.
 
 ### 3.5 Lista de conferência final
