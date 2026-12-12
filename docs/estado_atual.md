@@ -2,6 +2,12 @@
 
 **Atualizado em:** 06/12/2026 (login da Web em tela larga M10 validado; Web larga W1–W6 e Entrega 80 em andamento). Antes, 21/11/2026 (T11, T4 e Entrega 78 validados pelo responsável).
 
+## Convite de biometria só uma vez por aparelho (12/12/2026) — aguardando validação
+A pedido do responsável, sair da conta não devolve mais o convite "Entrar com biometria?" (substitui o comportamento de 21/11/2026). O PIN continua apagado no logout; para reativar, Mais → Segurança. Ainda não está em nenhum AAB.
+
+## T19 — tela preta ao ativar a biometria (12/12/2026) — validado pelo responsável em 12/12/2026
+Corrigido no convite de biometria (`biometric_offer.dart`), com teste; incluído no AAB 0.1.0+2. Registro em `entregas_fase8.md` §9. No app do teste interno, os logins por e-mail e senha e com Google também funcionaram (12/12/2026).
+
 ## Play Console e pendências técnicas (11/12/2026) — material da loja, DNSSEC, wrangler logout e T18 no local validados pelo responsável em 11/12/2026
 - **Google Play:** conta de desenvolvedor pessoal criada e paga; app "Nordri" (`br.com.nordri.app`, Gratuito) criado. Primeiro AAB de produção (0.1.0+1) gerado e enviado ao **teste interno**; o convite de testador funcionou, mas a primeira instalação deu "Ocorreu um erro no nosso sistema" (a investigar do lado do aparelho/Play). Faltam: instalar e testar logins, configuração do app no painel, teste fechado e produção (ver `pendencias.md` §E). Verificações da conta (identidade, comerciante, telefone, aparelho) são do responsável.
 - **Material da loja:** `docs/loja_play/` (ícone 512, gráfico 1024×500, 6 capturas do celular com dados fictícios); textos conferidos contra o app em `docs/publicacao_lojas.md`.
@@ -51,7 +57,7 @@ Autorizadas em sequência pelo responsável, validação no fim.
 - **78:** regressão automática e roteiro local feitos (detalhe em `entregas_fase8.md` §8). Homologação feita (T4 e T11 passaram; RN043 medida, celular dentro das metas). Firefox testado pelo responsável em 21/11/2026, tudo certo. Biometria testada em aparelho físico pelo responsável em 21/11/2026, funcionou. Alertas das 9h já conferidos em aparelho físico pelo responsável, funcionou. Validada pelo responsável em 21/11/2026. Decisão D31: sair com pendências avisa e pede confirmação (documentação corrigida).
 
 ## Convite de biometria no primeiro login (21/11/2026) — validado pelo responsável em aparelho físico em 21/11/2026
-- No celular, no primeiro login do aparelho (biometria cadastrada, bloqueio desligado), o app pergunta uma vez "Entrar com biometria?". Aceitar cria o PIN de 6 dígitos (alternativa) e confirma a biometria; "Agora não" não repete. Sair da conta devolve o convite. Só Android; opção continua em Mais → Segurança (RF003, sem mudança de regra).
+- No celular, no primeiro login do aparelho (biometria cadastrada, bloqueio desligado), o app pergunta uma vez "Entrar com biometria?". Aceitar cria o PIN de 6 dígitos (alternativa) e confirma a biometria; "Agora não" não repete. Só Android; opção continua em Mais → Segurança (RF003, sem mudança de regra).
 - Código em `lib/features/app_lock/biometric_offer.dart`; 4 testes novos em `test/features/app_lock/app_lock_test.dart`; `flutter analyze` limpo. Sem pendência nova.
 
 ## T7 e T9 (21/11/2026) — T7 e A10 validados pelo responsável em 21/11/2026; T9 validado pelo responsável em 21/11/2026

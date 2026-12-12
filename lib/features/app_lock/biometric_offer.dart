@@ -32,7 +32,7 @@ class _BiometricOfferState extends ConsumerState<BiometricOffer> {
       final accept = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           key: const Key('oferta-biometria'),
           title: const Text('Entrar com biometria?'),
           content: const Text(
@@ -43,12 +43,12 @@ class _BiometricOfferState extends ConsumerState<BiometricOffer> {
           actions: [
             TextButton(
               key: const Key('oferta-biometria-nao'),
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('Agora não'),
             ),
             FilledButton(
               key: const Key('oferta-biometria-sim'),
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('Ativar'),
             ),
           ],

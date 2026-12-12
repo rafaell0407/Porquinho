@@ -184,9 +184,6 @@ class AppLockService {
   Future<void> markOfferAnswered() => _store.write(offerEntryName, '1');
 
   /// Remove a configuração sem pedir PIN (logout: os dados locais são apagados).
-  /// O convite da biometria volta a valer no próximo primeiro login.
-  Future<void> clear() async {
-    await _store.delete(entryName);
-    await _store.delete(offerEntryName);
-  }
+  /// A resposta ao convite da biometria fica: ele não se repete no aparelho.
+  Future<void> clear() => _store.delete(entryName);
 }

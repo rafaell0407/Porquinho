@@ -180,10 +180,10 @@ void main() {
       },
     );
 
-    test('logout devolve o convite para o próximo primeiro login', () async {
+    test('logout não faz o convite voltar', () async {
       await service.markOfferAnswered();
       await service.clear();
-      expect(await service.offerAnswered(), isFalse);
+      expect(await service.offerAnswered(), isTrue);
     });
   });
 
