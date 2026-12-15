@@ -56,11 +56,18 @@ class RemoteInvestmentRecurrenceRepository
   }
 
   @override
-  Future<ScheduleFacts> scheduleFacts(String templateId) async {
+  Future<ScheduleFacts> scheduleFacts(
+    String templateId,
+    CalendarDate today,
+  ) async {
     final rows = await _reader.select(
       'investment_allocations',
       filters: [RemoteFilter.eq('recurrence_template_id', templateId)],
       orderBy: 'scheduled_for_date',
+    );
+    rows.removeWhere(
+      (r) =>
+          CalendarDate.parse(r['scheduled_for_date'] as String).isAfter(today),
     );
     if (rows.isEmpty) return const ScheduleFacts();
     final last = rows.last['scheduled_for_date'] as String;

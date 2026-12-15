@@ -4,6 +4,8 @@ import '../../core/domain/calendar_date.dart';
 import '../../core/domain/recurrence_schedule.dart';
 import '../../core/local_database/app_database.dart';
 import '../recurrence/recurrence_models.dart';
+import '../../core/domain/user_clock.dart';
+import '../recurrence/recurrence_future.dart';
 import '../sync/local_change_recorder.dart';
 import 'investment_models.dart';
 import 'investment_recurrence_repository.dart';
@@ -62,14 +64,19 @@ class LocalInvestmentRecurrenceRepository
   );
 
   @override
-  Future<ScheduleFacts> scheduleFacts(String templateId) async {
+  Future<ScheduleFacts> scheduleFacts(
+    String templateId,
+    CalendarDate today,
+  ) async {
     final row = await _db
         .customSelect(
           'SELECT MAX(scheduled_for_date) AS last FROM investment_allocations '
-          'WHERE owner_id = ? AND recurrence_template_id = ?',
+          'WHERE owner_id = ? AND recurrence_template_id = ? '
+          'AND scheduled_for_date <= ?',
           variables: [
             Variable.withString(_ownerId),
             Variable.withString(templateId),
+            Variable.withString(today.toIso()),
           ],
         )
         .getSingle();
@@ -110,24 +117,50 @@ class LocalInvestmentRecurrenceRepository
       dependsOn: [current.id],
       oldSnapshot: current.toSnapshot(),
       newSnapshot: {...current.toSnapshot(), ...payload, 'version': next},
-      apply: () => _db.customStatement(
-        'UPDATE investment_recurrence_templates SET frequency = ?, '
-        'starts_on = ?, monthly_reference_day = ?, '
-        'default_amount_centavos = ?, version = ?, updated_at = ? '
-        'WHERE owner_id = ? AND id = ?',
-        [
-          payload['frequency'],
-          payload['starts_on'],
-          payload['monthly_reference_day'],
-          payload['default_amount_centavos'],
-          next,
-          now,
-          _ownerId,
-          current.id,
-        ],
-      ),
+      apply: () async {
+        await _propagate(current, edit, now);
+        await _db.customStatement(
+          'UPDATE investment_recurrence_templates SET frequency = ?, '
+          'starts_on = ?, monthly_reference_day = ?, '
+          'default_amount_centavos = ?, version = ?, updated_at = ? '
+          'WHERE owner_id = ? AND id = ?',
+          [
+            payload['frequency'],
+            payload['starts_on'],
+            payload['monthly_reference_day'],
+            payload['default_amount_centavos'],
+            next,
+            now,
+            _ownerId,
+            current.id,
+          ],
+        );
+      },
     );
   }
+
+  Future<void> _propagate(
+    InvestmentTemplate current,
+    InvestmentTemplateEdit? edit,
+    String now,
+  ) => propagateToFuture(
+    _db,
+    _ownerId,
+    table: 'investment_allocations',
+    templateId: current.id,
+    before: TemplateValues(
+      amount: current.defaultAmount,
+      day: current.monthlyReferenceDay,
+    ),
+    after: edit == null
+        ? null
+        : TemplateValues(
+            amount: edit.defaultAmount,
+            day: edit.monthlyReferenceDay,
+          ),
+    today: UserClock(now: _clock).today(),
+    now: now,
+  );
 
   @override
   Future<void> stop(InvestmentTemplate current) {
@@ -153,11 +186,14 @@ class LocalInvestmentRecurrenceRepository
         'is_active': false,
         'version': next,
       },
-      apply: () => _db.customStatement(
-        'UPDATE investment_recurrence_templates SET is_active = 0, '
-        'version = ?, updated_at = ? WHERE owner_id = ? AND id = ?',
-        [next, now, _ownerId, current.id],
-      ),
+      apply: () async {
+        await _propagate(current, null, now);
+        await _db.customStatement(
+          'UPDATE investment_recurrence_templates SET is_active = 0, '
+          'version = ?, updated_at = ? WHERE owner_id = ? AND id = ?',
+          [next, now, _ownerId, current.id],
+        );
+      },
     );
   }
 }

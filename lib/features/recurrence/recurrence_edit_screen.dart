@@ -140,8 +140,9 @@ class _RecurrenceEditScreenState extends ConsumerState<RecurrenceEditScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'As mudanças valem só para as próximas ocorrências. As já '
-              'criadas continuam como estão.',
+              'As mudanças valem para as próximas ocorrências, inclusive as '
+              'futuras já geradas. As de até hoje, as pagas ou recebidas e '
+              'as que você editou continuam como estão.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),

@@ -55,7 +55,7 @@ class RecurrenceService {
         (edit.frequency == RecurrenceFrequency.monthly &&
             day != current.monthlyReferenceDay);
     if (scheduleChanged) {
-      final facts = await _repo.scheduleFacts(current.kind, current.id);
+      final facts = await _repo.scheduleFacts(current.kind, current.id, today);
       final floor = facts.lastScheduled == null
           ? null
           : RecurrenceCalendar.scheduleChangeFloor(facts.lastScheduled!);
@@ -90,6 +90,8 @@ class RecurrenceService {
   }
 
   Future<int> generateDue(CalendarDate today) => _repo.generateDue(today);
+
+  Future<int> generateUntil(CalendarDate until) => _repo.generateUntil(until);
 
   Future<void> _checkCategory(RecurringTemplate current, TemplateEdit e) async {
     if (e.subcategoryId != null && e.categoryId == null) {

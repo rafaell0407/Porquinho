@@ -13,13 +13,17 @@ final selectedRowProvider = NotifierProvider<SelectedRowNotifier, String?>(
   SelectedRowNotifier.new,
 );
 
-/// Largura mínima da área de conteúdo para mostrar o painel de detalhe fixo
-/// ao lado da tabela; abaixo disso, tocar na linha abre o menu de ações.
+/// Largura mínima da área de conteúdo para abrir o painel de detalhe ao lado
+/// da tabela; abaixo disso, tocar na linha abre o menu de ações.
 const double _detailMinWidth = 980;
-const double _detailWidth = 380;
+const double _detailWidth = 360;
+
+/// Abaixo desta largura a tabela junta categoria, data e vencimento embaixo
+/// da descrição, para o texto não ser esmagado pelas colunas.
+const double _fullTableMinWidth = 780;
 
 /// Lançamentos na Web larga: barra de busca e filtros, tabela agrupada por
-/// dia e, quando cabe, painel de detalhe à direita.
+/// dia e, ao selecionar uma linha (quando cabe), painel de detalhe à direita.
 class _WideTransactions extends ConsumerWidget {
   const _WideTransactions();
 
@@ -29,6 +33,16 @@ class _WideTransactions extends ConsumerWidget {
     final filter = ref.watch(entryFilterProvider);
     final sort = ref.watch(entrySortProvider);
     final scheme = Theme.of(context).colorScheme;
+    final selected = ref.watch(selectedRowProvider);
+    // O painel só ocupa espaço enquanto o item selecionado existir na lista.
+    final hasSelection =
+        selected != null &&
+        ((ref.watch(periodEntriesProvider).value ?? const []).any(
+              (e) => !e.isCancelled && 'e:${e.id}' == selected,
+            ) ||
+            (ref.watch(periodInvestmentsProvider).value ?? const []).any(
+              (i) => !i.cancelled && 'i:${i.id}' == selected,
+            ));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Lançamentos'),
@@ -50,55 +64,63 @@ class _WideTransactions extends ConsumerWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 300,
-                            child: TextField(
-                              key: const Key('busca-lancamentos'),
-                              focusNode: ref.watch(searchFocusProvider),
-                              onChanged: (t) =>
-                                  ref.read(entrySearchProvider.notifier).set(t),
-                              decoration: InputDecoration(
-                                hintText: 'Buscar lançamento',
-                                prefixIcon: const Icon(Icons.search, size: 20),
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(
-                                    color: scheme.outlineVariant,
+                      child: LayoutBuilder(
+                        builder: (context, bar) => Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: bar.maxWidth < 760 ? bar.maxWidth : 300,
+                              child: TextField(
+                                key: const Key('busca-lancamentos'),
+                                focusNode: ref.watch(searchFocusProvider),
+                                onChanged: (t) => ref
+                                    .read(entrySearchProvider.notifier)
+                                    .set(t),
+                                decoration: InputDecoration(
+                                  hintText: 'Buscar lançamento',
+                                  prefixIcon: const Icon(
+                                    Icons.search,
+                                    size: 20,
+                                  ),
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                      color: scheme.outlineVariant,
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                      color: scheme.primary,
+                                    ),
                                   ),
                                 ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(color: scheme.primary),
+                              ),
+                            ),
+                            for (final f in EntryFilter.values)
+                              ChoiceChip(
+                                key: Key('filtro-${f.name}'),
+                                label: Text(f.label),
+                                showCheckmark: false,
+                                selected: filter == f,
+                                labelStyle: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: filter == f
+                                      ? scheme.surface
+                                      : scheme.onSurface,
                                 ),
+                                onSelected: (_) => ref
+                                    .read(entryFilterProvider.notifier)
+                                    .set(f),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          for (final f in EntryFilter.values)
-                            ChoiceChip(
-                              key: Key('filtro-${f.name}'),
-                              label: Text(f.label),
-                              showCheckmark: false,
-                              selected: filter == f,
-                              labelStyle: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: filter == f
-                                    ? scheme.surface
-                                    : scheme.onSurface,
-                              ),
-                              onSelected: (_) =>
-                                  ref.read(entryFilterProvider.notifier).set(f),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     Expanded(
@@ -128,7 +150,7 @@ class _WideTransactions extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (showDetail)
+              if (showDetail && hasSelection)
                 SizedBox(width: _detailWidth, child: const _DetailPanel()),
             ],
           );
@@ -165,87 +187,97 @@ class _EntryTable extends ConsumerWidget {
     final count = items.whereType<_Row>().length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-      child: Column(
-        children: [
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLowest,
-                border: Border.all(color: scheme.outlineVariant),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Column(
-                  children: [
-                    _TableHeader(sort: sort),
-                    Expanded(
-                      child: ListView.builder(
-                        key: const Key('tabela-lancamentos'),
-                        itemCount: items.length,
-                        itemBuilder: (context, i) {
-                          final item = items[i];
-                          if (item is String) {
-                            return Container(
-                              height: 34,
-                              alignment: Alignment.centerLeft,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              color: scheme.surfaceContainerHigh,
-                              child: Text(
-                                item.toUpperCase(),
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.6,
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            );
-                          }
-                          final row = item as _Row;
-                          final key = row.entry != null
-                              ? 'e:${row.entry!.id}'
-                              : 'i:${row.investment!.id}';
-                          return _TableRow(
-                            row: row,
-                            cats: cats,
-                            selected: showDetail && selected == key,
-                            showDetail: showDetail,
-                            rowKey: key,
-                          );
-                        },
-                      ),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final compact = c.maxWidth < _fullTableMinWidth;
+          return Column(
+            children: [
+              Flexible(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLowest,
+                    border: Border.all(color: scheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Column(
+                      children: [
+                        _TableHeader(sort: sort, compact: compact),
+                        Flexible(
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            key: const Key('tabela-lancamentos'),
+                            itemCount: items.length,
+                            itemBuilder: (context, i) {
+                              final item = items[i];
+                              if (item is String) {
+                                return Container(
+                                  height: 34,
+                                  alignment: Alignment.centerLeft,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  color: scheme.surfaceContainerHigh,
+                                  child: Text(
+                                    item.toUpperCase(),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.6,
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                );
+                              }
+                              final row = item as _Row;
+                              final key = row.entry != null
+                                  ? 'e:${row.entry!.id}'
+                                  : 'i:${row.investment!.id}';
+                              return _TableRow(
+                                row: row,
+                                cats: cats,
+                                selected: showDetail && selected == key,
+                                showDetail: showDetail,
+                                rowKey: key,
+                                compact: compact,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 10, left: 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                count == 1 ? '1 lançamento' : '$count lançamentos',
-                key: const Key('contagem-lancamentos'),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              Padding(
+                padding: const EdgeInsets.only(top: 10, left: 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    count == 1 ? '1 lançamento' : '$count lançamentos',
+                    key: const Key('contagem-lancamentos'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _TableHeader extends ConsumerWidget {
-  const _TableHeader({required this.sort});
+  const _TableHeader({required this.sort, required this.compact});
 
   final EntrySort sort;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -301,24 +333,25 @@ class _TableHeader extends ConsumerWidget {
               child: Text('Descrição', style: style),
             ),
           ),
-          Expanded(
-            flex: 4,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('Categoria', style: style),
+          if (!compact)
+            Expanded(
+              flex: 4,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text('Categoria', style: style),
+              ),
             ),
-          ),
           sortable(
             const Key('ordenar-data'),
             'Data',
             EntrySort.byDate,
-            _colDate,
+            compact ? 64 : _colDate,
           ),
           sortable(
             const Key('ordenar-vencimento'),
             'Vencimento',
             EntrySort.byDue,
-            _colDue,
+            compact ? 108 : _colDue,
           ),
           SizedBox(
             width: _colStatus,
@@ -478,6 +511,7 @@ class _TableRow extends ConsumerWidget {
     required this.selected,
     required this.showDetail,
     required this.rowKey,
+    required this.compact,
   });
 
   final _Row row;
@@ -485,6 +519,7 @@ class _TableRow extends ConsumerWidget {
   final bool selected;
   final bool showDetail;
   final String rowKey;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -495,6 +530,18 @@ class _TableRow extends ConsumerWidget {
       color: scheme.onSurfaceVariant,
     );
     final id = row.entry?.id ?? row.investment!.id;
+    final title = Text(
+      v.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
+    // Tabela estreita: o que perdeu a coluna vai para a segunda linha.
+    final details = [
+      if (v.categoryText != '—' && v.categoryText != v.title) v.categoryText,
+      v.dateText,
+      if (v.dueText != '—') 'vence ${v.dueText}',
+    ].join(' · ');
     return Material(
       color: selected ? scheme.primaryContainer.withValues(alpha: 0.5) : null,
       child: InkWell(
@@ -512,7 +559,7 @@ class _TableRow extends ConsumerWidget {
           }
         },
         child: Container(
-          height: 56,
+          height: compact ? 64 : 56,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
@@ -526,14 +573,24 @@ class _TableRow extends ConsumerWidget {
                     v.leading,
                     const SizedBox(width: 12),
                     Flexible(
-                      child: Text(
-                        v.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: !compact
+                          ? title
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                title,
+                                const SizedBox(height: 2),
+                                Text(
+                                  details,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                     if (v.recurring) ...[
                       const SizedBox(width: 6),
@@ -547,20 +604,22 @@ class _TableRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              Expanded(
-                flex: 4,
-                child: Text(
-                  v.categoryText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: muted,
+              if (!compact) ...[
+                Expanded(
+                  flex: 4,
+                  child: Text(
+                    v.categoryText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: muted,
+                  ),
                 ),
-              ),
-              SizedBox(width: _colDate, child: Text(v.dateText)),
-              SizedBox(
-                width: _colDue,
-                child: Text(v.dueText, style: muted),
-              ),
+                SizedBox(width: _colDate, child: Text(v.dateText)),
+                SizedBox(
+                  width: _colDue,
+                  child: Text(v.dueText, style: muted),
+                ),
+              ],
               SizedBox(
                 width: _colStatus,
                 child: v.statusText == null
@@ -632,31 +691,7 @@ class _DetailPanel extends ConsumerWidget {
     );
 
     if ((entry == null && investment == null) || gone) {
-      return shell(
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.touch_app_outlined,
-                  size: 32,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Selecione um lançamento para ver os detalhes e as ações.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     final colors = NorteColors.of(context);

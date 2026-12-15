@@ -9,7 +9,12 @@ abstract interface class RecurrenceRepository {
 
   Future<RecurringTemplate?> template(EntryKind kind, String id);
 
-  Future<ScheduleFacts> scheduleFacts(EntryKind kind, String templateId);
+  /// Última data já gerada até [today]: as futuras acompanham o modelo.
+  Future<ScheduleFacts> scheduleFacts(
+    EntryKind kind,
+    String templateId,
+    CalendarDate today,
+  );
 
   /// Grava a alteração do modelo. [startsOn] é o início já ajustado (D2).
   Future<void> updateTemplate(
@@ -19,10 +24,13 @@ abstract interface class RecurrenceRepository {
   );
 
   /// "Parar de repetir": desativa o modelo; as ocorrências já geradas ficam
-  /// como estão (D7).
+  /// como estão (D7), exceto as futuras intocadas, que são apagadas (RN057).
   Future<void> stop(RecurringTemplate current);
 
   /// Gera as ocorrências devidas até [today] (RN038). Idempotente. Devolve
   /// quantas foram criadas (no servidor, as criadas agora).
   Future<int> generateDue(CalendarDate today);
+
+  /// Avança o horizonte autorizado pelo usuário até [until] e gera (RN057).
+  Future<int> generateUntil(CalendarDate until);
 }

@@ -10,7 +10,7 @@ abstract interface class InvestmentRecurrenceRepository {
 
   Future<InvestmentTemplate?> template(String id);
 
-  Future<ScheduleFacts> scheduleFacts(String templateId);
+  Future<ScheduleFacts> scheduleFacts(String templateId, CalendarDate today);
 
   /// Grava a alteração do modelo. [startsOn] é o início já ajustado (D2).
   Future<void> updateTemplate(

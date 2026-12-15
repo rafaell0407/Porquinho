@@ -115,6 +115,7 @@ String entityLabel(String entityType) => switch (entityType) {
   'category' => 'Categoria',
   'subcategory' => 'Subcategoria',
   'period_settings' => 'Configuração de período',
+  'recurrence_horizon' => 'Geração de período futuro',
   'income_entry' => 'Receita',
   'expense_entry' => 'Despesa',
   'investment_allocation' => 'Investimento',

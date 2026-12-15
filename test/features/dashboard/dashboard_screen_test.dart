@@ -5,6 +5,14 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:porquinho/core/data_access.dart';
+import 'package:porquinho/core/domain/recurrence_schedule.dart';
+import 'package:porquinho/features/alerts/alert_providers.dart';
+import 'package:porquinho/features/investments/investment_providers.dart';
+import 'package:porquinho/features/recurrence/local_recurrence_repository.dart';
+import 'package:porquinho/features/recurrence/recurrence_providers.dart';
+import 'package:porquinho/features/recurrence/recurrence_service.dart';
 import 'package:porquinho/core/domain/calendar_date.dart';
 import 'package:porquinho/core/domain/period_calendar.dart';
 import 'package:porquinho/core/domain/user_clock.dart';
@@ -53,7 +61,10 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<ProviderContainer> pump(WidgetTester tester) async {
+  Future<ProviderContainer> pump(
+    WidgetTester tester, {
+    List<Override> extra = const [],
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -65,6 +76,7 @@ void main() {
           totalsRepositoryProvider.overrideWith(
             (ref) async => LocalTotalsRepository(db, 'u1'),
           ),
+          ...extra,
         ],
         child: const MaterialApp(home: DashboardScreen()),
       ),
@@ -268,6 +280,59 @@ void main() {
     expect(arrow('periodo-anterior').onPressed, isNull);
     expect(arrow('periodo-proximo').onPressed, isNull);
     expect(find.textContaining('Criar'), findsNothing);
+  });
+
+  testWidgets('com recorrência, a seta pergunta e gera o próximo período', (
+    tester,
+  ) async {
+    final recorder = LocalChangeRecorder(db, newId: () => 'r${++ids}');
+    final recurrenceRepo = LocalRecurrenceRepository(
+      db,
+      'u1',
+      recorder,
+      clock: () => DateTime.utc(2026, 11, 10, 15),
+    );
+    final cats = LocalCategoryRepository(db, 'u1', recorder);
+    service = EntryService(
+      repo,
+      cats,
+      recurrences: recurrenceRepo,
+      newId: () => 'e${++ids}',
+    );
+    await service.create(
+      EntryDraft(
+        kind: EntryKind.expense,
+        amount: BigInt.from(9000),
+        date: d(2026, 11, 5),
+      ),
+      repeat: const RepeatChoice(frequency: RecurrenceFrequency.monthly),
+    );
+    await pump(
+      tester,
+      extra: [
+        recurrenceServiceProvider.overrideWith(
+          (ref) async => RecurrenceService(recurrenceRepo, cats),
+        ),
+        investmentTemplatesProvider.overrideWith((ref) async => const []),
+        dataAccessModeProvider.overrideWithValue(DataAccessMode.local),
+        alertsRefreshProvider.overrideWithValue(() async {}),
+      ],
+    );
+    final next = find.byKey(const Key('periodo-proximo'));
+
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gerar-periodo')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('gerar-periodo-nao')));
+    await tester.pumpAndSettle();
+    expect(find.text('Novembro 2026'), findsOneWidget);
+
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gerar-periodo-sim')));
+    await tester.pumpAndSettle();
+    expect(find.text('Dezembro 2026'), findsOneWidget);
+    expect(shown(tester, 'valor-sobra'), '-R\$ 90,00');
   });
 
   testWidgets('período futuro com lançamento é calculado, nunca criado', (

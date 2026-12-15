@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../core/domain/calendar_date.dart';
+import '../recurrence/recurrence_future.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/domain/retention.dart';
@@ -234,6 +236,7 @@ class DownloadService {
         skipped += r.$2;
       }
       applied += await _downloadAudit(ownerId);
+      await _downloadHorizon(ownerId);
       await _saveCursor(
         ownerId,
         lastCompleteDownloadKey,
@@ -248,6 +251,34 @@ class DownloadService {
       );
     }
     return DownloadResult(applied: applied, skippedPending: skipped);
+  }
+
+  /// Até onde o usuário autorizou gerar (RN057). Vale o do servidor, salvo
+  /// se houver um pedido deste aparelho ainda na fila.
+  Future<void> _downloadHorizon(String ownerId) async {
+    final pending = await _db
+        .customSelect(
+          'SELECT 1 FROM sync_outbox WHERE owner_id = ? AND entity_type = ?',
+          variables: [
+            Variable.withString(ownerId),
+            Variable.withString(recurrenceHorizonEntity),
+          ],
+        )
+        .get();
+    if (pending.isNotEmpty) return;
+    final rows = await _reader.fetchPage(
+      'recurrence_horizons',
+      ownerId: ownerId,
+      orderColumn: 'updated_at',
+      limit: 1,
+    );
+    await writeHorizon(
+      _db,
+      ownerId,
+      rows.isEmpty
+          ? null
+          : CalendarDate.parse(rows.first['generated_until'] as String),
+    );
   }
 
   // --- cursor ---------------------------------------------------------

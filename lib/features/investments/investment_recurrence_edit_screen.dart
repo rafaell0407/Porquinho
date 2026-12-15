@@ -101,9 +101,10 @@ class _InvestmentRecurrenceEditScreenState
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'As mudanças valem só para as próximas ocorrências. As já '
-              'criadas continuam como estão; para mudar o valor de um mês, '
-              'edite só aquela ocorrência.',
+              'As mudanças valem para as próximas ocorrências, inclusive as '
+              'futuras já geradas. As de até hoje e as que você editou '
+              'continuam como estão; para mudar o valor de um mês, edite só '
+              'aquela ocorrência.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -179,8 +180,9 @@ Future<void> confirmStopInvestmentRecurrence(
     builder: (context) => AlertDialog(
       title: const Text('Parar de repetir?'),
       content: const Text(
-        'Nenhum investimento novo será criado. Os que já existem continuam '
-        'como estão. Não é possível retomar esta recorrência.',
+        'Nenhum investimento novo será criado. Os futuros sem alteração sua '
+        'são apagados; os demais continuam como estão. Não é possível '
+        'retomar esta recorrência.',
       ),
       actions: [
         TextButton(
@@ -205,6 +207,7 @@ Future<void> confirmStopInvestmentRecurrence(
     final service = await ref.read(investmentRecurrenceServiceProvider.future);
     await service.stop(template);
     ref.invalidate(investmentTemplatesProvider);
+    refreshFinanceData(ref);
   } on Object catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(e.toString())));
   }

@@ -39,6 +39,8 @@ A configuração pode ser alterada a qualquer momento. A alteração vale imedia
 
 A navegação entre períodos vai do período do lançamento mais antigo ao do lançamento mais distante no futuro (incluindo sempre o período atual); períodos sem lançamento aparecem zerados.
 
+Depois do último período, o usuário pode gerar o próximo com as recorrências (RN057).
+
 **Status:** APROVADO (13/11/2026; substitui as decisões D2/D3 da Fase 7, a regra de transição de 09/11/2026 e a criação de períodos anteriores/futuros de 10/11/2026).
 
 **Exceção de conflito para o tema (D5, 11/11/2026):** na preferência de tema vale a última gravação enviada, sem tela de conflito; a regra de conflitos por versão continua valendo para todos os dados financeiros, inclusive a configuração de período.
@@ -292,6 +294,18 @@ O usuário pode apagar de uma vez todos os seus lançamentos (Mais → Apagar to
 
 **Status:** APROVADO — responsável, 19/11/2026.
 
+### RN057 — Gerar períodos futuros
+
+- **Quando:** ao avançar para um período depois do último navegável (RN002), havendo recorrência ativa, o app pergunta se o usuário quer gerá-lo. Nada é gerado sem a confirmação.
+- **Horizonte:** o fim do período confirmado fica guardado na conta. Até essa data as recorrências são geradas como se já fosse o dia, inclusive as criadas depois.
+- **Dinheiro livre:** mesmas regras das demais ocorrências: despesas e investimentos descontam ao gerar; receitas ficam pendentes até a confirmação; despesa variável aguarda o valor.
+- **Alterar a recorrência** (valor, descrição, categoria, fixo/variável, dia): atualiza as ocorrências futuras **intocadas** (pendentes e iguais ao modelo antigo). Editadas, pagas, recebidas, canceladas, as de até hoje e o lançamento que originou a repetição não mudam. Dia novo que já passou mantém a data antiga (D2).
+- **Parar de repetir:** apaga (cancela) as futuras intocadas.
+- **Apagar todos (RN056):** zera o horizonte.
+- A mudança de configuração de período (RN002) não altera o horizonte, que é uma data.
+
+**Status:** APROVADO — responsável, 12/12/2026.
+
 ## 10. Operação offline e integridade
 
 ### RN031 — Operação offline
@@ -373,6 +387,8 @@ A única frequência é mensal ("Todo mês"), e ela não depende da configuraç�
 A primeira ocorrência mensal é a primeira data de referência igual ou posterior ao início da recorrência (por exemplo, criada em 10 de maio com referência no dia 31, começa em 31 de maio). Na abertura do aplicativo e durante a sincronização, verificar ocorrências faltantes e recuperar as atrasadas até a data corrente na zona do usuário, sem depender de agendador em segundo plano. A combinação modelo de recorrência + referência programada/competência identifica unicamente uma ocorrência e deve possuir garantia de unicidade no armazenamento. Edição individual não altera modelo nem ocorrências futuras; desativação impede novas ocorrências e preserva o histórico.
 
 Receitas recorrentes são criadas pendentes e só entram no dinheiro livre após confirmação do recebimento (data padrão: hoje; o usuário pode informar outra). Despesas recorrentes entram no dinheiro livre quando geradas e com valor definido; pagamento não gera segunda dedução. A zona de calendário por usuário é `America/Sao_Paulo`, decisão de 08/11/2026. A geração ocorre ao abrir o aplicativo e sincronizar, usando a data corrente nessa zona.
+
+**Exceção (12/12/2026):** com autorização do usuário, a geração vai além da data corrente, até o horizonte dos períodos gerados (RN057).
 
 **Decisões de 11/11/2026 (Fase 5):**
 

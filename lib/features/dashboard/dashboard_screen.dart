@@ -157,9 +157,7 @@ class PeriodHeader extends ConsumerWidget {
                     key: const Key('periodo-proximo'),
                     tooltip: 'Próximo período',
                     icon: const Icon(Icons.chevron_right),
-                    onPressed: view.hasNext
-                        ? () => anchor.set(view.range.end)
-                        : null,
+                    onPressed: nextPeriodAction(context, ref, view),
                   ),
                 ],
               ),

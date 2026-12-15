@@ -2,9 +2,11 @@ import 'package:drift/drift.dart';
 
 import '../../core/domain/calendar_date.dart';
 import '../../core/domain/recurrence_schedule.dart';
+import '../../core/domain/user_clock.dart';
 import '../../core/local_database/app_database.dart';
 import '../entries/entry_models.dart';
 import '../sync/local_change_recorder.dart';
+import 'recurrence_future.dart';
 import 'recurrence_models.dart';
 import 'recurrence_repository.dart';
 
@@ -71,14 +73,20 @@ class LocalRecurrenceRepository implements RecurrenceRepository {
   }
 
   @override
-  Future<ScheduleFacts> scheduleFacts(EntryKind kind, String templateId) async {
+  Future<ScheduleFacts> scheduleFacts(
+    EntryKind kind,
+    String templateId,
+    CalendarDate today,
+  ) async {
     final row = await _db
         .customSelect(
           'SELECT MAX(scheduled_for_date) AS last FROM ${kind.table} '
-          'WHERE owner_id = ? AND recurrence_template_id = ?',
+          'WHERE owner_id = ? AND recurrence_template_id = ? '
+          'AND scheduled_for_date <= ?',
           variables: [
             Variable.withString(_ownerId),
             Variable.withString(templateId),
+            Variable.withString(today.toIso()),
           ],
         )
         .getSingle();
@@ -125,29 +133,61 @@ class LocalRecurrenceRepository implements RecurrenceRepository {
       dependsOn: [current.id, ?edit.categoryId, ?edit.subcategoryId],
       oldSnapshot: current.toSnapshot(),
       newSnapshot: {...current.toSnapshot(), ...payload, 'version': next},
-      apply: () => _db.customStatement(
-        'UPDATE ${current.kind.templateTable} SET description = ?, '
-        'frequency = ?, starts_on = ?, monthly_reference_day = ?, '
-        'value_mode = ?, default_amount_centavos = ?, category_id = ?, '
-        'subcategory_id = ?, version = ?, updated_at = ? '
-        'WHERE owner_id = ? AND id = ?',
-        [
-          payload['description'],
-          payload['frequency'],
-          payload['starts_on'],
-          payload['monthly_reference_day'],
-          payload['value_mode'],
-          payload['default_amount_centavos'],
-          payload['category_id'],
-          payload['subcategory_id'],
-          next,
-          now,
-          _ownerId,
-          current.id,
-        ],
-      ),
+      apply: () async {
+        await _propagate(current, edit, now);
+        await _db.customStatement(
+          'UPDATE ${current.kind.templateTable} SET description = ?, '
+          'frequency = ?, starts_on = ?, monthly_reference_day = ?, '
+          'value_mode = ?, default_amount_centavos = ?, category_id = ?, '
+          'subcategory_id = ?, version = ?, updated_at = ? '
+          'WHERE owner_id = ? AND id = ?',
+          [
+            payload['description'],
+            payload['frequency'],
+            payload['starts_on'],
+            payload['monthly_reference_day'],
+            payload['value_mode'],
+            payload['default_amount_centavos'],
+            payload['category_id'],
+            payload['subcategory_id'],
+            next,
+            now,
+            _ownerId,
+            current.id,
+          ],
+        );
+      },
     );
   }
+
+  Future<void> _propagate(
+    RecurringTemplate current,
+    TemplateEdit? edit,
+    String now,
+  ) => propagateToFuture(
+    _db,
+    _ownerId,
+    table: current.kind.table,
+    templateId: current.id,
+    before: TemplateValues(
+      amount: current.defaultAmount,
+      day: current.monthlyReferenceDay,
+      description: current.description,
+      categoryId: current.categoryId,
+      subcategoryId: current.subcategoryId,
+    ),
+    after: edit == null
+        ? null
+        : TemplateValues(
+            amount: edit.variableValue ? null : edit.defaultAmount,
+            day: edit.monthlyReferenceDay,
+            description: edit.description,
+            categoryId: edit.categoryId,
+            subcategoryId: edit.subcategoryId,
+          ),
+    today: UserClock(now: _clock).today(),
+    now: now,
+  );
 
   @override
   Future<void> stop(RecurringTemplate current) {
@@ -173,11 +213,14 @@ class LocalRecurrenceRepository implements RecurrenceRepository {
         'is_active': false,
         'version': next,
       },
-      apply: () => _db.customStatement(
-        'UPDATE ${current.kind.templateTable} SET is_active = 0, '
-        'version = ?, updated_at = ? WHERE owner_id = ? AND id = ?',
-        [next, now, _ownerId, current.id],
-      ),
+      apply: () async {
+        await _propagate(current, null, now);
+        await _db.customStatement(
+          'UPDATE ${current.kind.templateTable} SET is_active = 0, '
+          'version = ?, updated_at = ? WHERE owner_id = ? AND id = ?',
+          [next, now, _ownerId, current.id],
+        );
+      },
     );
   }
 
@@ -187,6 +230,9 @@ class LocalRecurrenceRepository implements RecurrenceRepository {
   /// gera e audita a sua cópia (RN038).
   @override
   Future<int> generateDue(CalendarDate today) => _db.transaction(() async {
+    // Períodos futuros autorizados pelo usuário (RN057).
+    final horizon = await readHorizon(_db, _ownerId);
+    final limit = horizon != null && horizon.isAfter(today) ? horizon : today;
     final now = _clock().toUtc().toIso8601String();
     var created = 0;
     for (final kind in EntryKind.values) {
@@ -203,19 +249,37 @@ class LocalRecurrenceRepository implements RecurrenceRepository {
         // Só "Todo mês" gera (13/11/2026); modelos antigos "por período"
         // ficam no histórico, sem novas ocorrências.
         if (!schedule.isMonthly) continue;
-        for (final date in RecurrenceCalendar.monthlyUntil(schedule, today)) {
+        for (final date in RecurrenceCalendar.monthlyUntil(schedule, limit)) {
           if (await _insertOccurrence(kind, template, date, now)) created++;
         }
       }
     }
-    created += await _generateInvestments(today, now);
+    created += await _generateInvestments(limit, now);
     return created;
   });
+
+  @override
+  Future<int> generateUntil(CalendarDate until) async {
+    final current = await readHorizon(_db, _ownerId);
+    final target = current != null && current.isAfter(until) ? current : until;
+    await _recorder!.record(
+      ownerId: _ownerId,
+      entityType: recurrenceHorizonEntity,
+      entityId: _ownerId,
+      operation: 'update',
+      expectedVersion: 0,
+      rpc: recurrenceHorizonRpc,
+      params: {'p_until': target.toIso()},
+      newSnapshot: {'generated_until': target.toIso()},
+      apply: () => writeHorizon(_db, _ownerId, target),
+    );
+    return generateDue(UserClock(now: _clock).today());
+  }
 
   /// Investimentos recorrentes (D7): mesma agenda e mesmo identificador das
   /// outras recorrências; entram na sobra do período da data programada, sem
   /// confirmação (D9).
-  Future<int> _generateInvestments(CalendarDate today, String now) async {
+  Future<int> _generateInvestments(CalendarDate limit, String now) async {
     final rows = await _db
         .customSelect(
           'SELECT * FROM investment_recurrence_templates '
@@ -235,7 +299,7 @@ class LocalRecurrenceRepository implements RecurrenceRepository {
         startsOn: startsOn,
         day: d['monthly_reference_day']! as int,
       );
-      for (final date in RecurrenceCalendar.monthlyUntil(schedule, today)) {
+      for (final date in RecurrenceCalendar.monthlyUntil(schedule, limit)) {
         if (await _insertInvestment(templateId, amount, date, now)) {
           created++;
         }

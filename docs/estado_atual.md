@@ -2,8 +2,11 @@
 
 **Atualizado em:** 06/12/2026 (login da Web em tela larga M10 validado; Web larga W1–W6 e Entrega 80 em andamento). Antes, 21/11/2026 (T11, T4 e Entrega 78 validados pelo responsável).
 
-## Convite de biometria só uma vez por aparelho (12/12/2026) — aguardando validação
-A pedido do responsável, sair da conta não devolve mais o convite "Entrar com biometria?" (substitui o comportamento de 21/11/2026). O PIN continua apagado no logout; para reativar, Mais → Segurança. Ainda não está em nenhum AAB.
+## Gerar o próximo período (RF032, RN057) (12/12/2026) — validado pelo responsável em 14/12/2026
+A seta "próximo período" pergunta se deve gerar o período quando ele ainda não existe; alterar ou parar a recorrência atualiza os futuros intocados. Migration `20261212000100_future_periods.sql` **aplicada na homologação (conferido em 14/12/2026); aplicada na produção pelo responsável e Web publicada em 14/12/2026 (Cloudflare, versão 4f07ff6b); AAB 0.1.0+3 gerado em 14/12/2026 e enviado ao teste interno pelo responsável (falta conferir em produção)** (sem ela a geração falha e a sincronização do celular não conclui).
+
+## Convite de biometria só uma vez por aparelho (12/12/2026) — validado pelo responsável em 14/12/2026
+A pedido do responsável, sair da conta não devolve mais o convite "Entrar com biometria?" (substitui o comportamento de 21/11/2026). O PIN continua apagado no logout; para reativar, Mais → Segurança. Incluído no AAB 0.1.0+3 (14/12/2026).
 
 ## T19 — tela preta ao ativar a biometria (12/12/2026) — validado pelo responsável em 12/12/2026
 Corrigido no convite de biometria (`biometric_offer.dart`), com teste; incluído no AAB 0.1.0+2. Registro em `entregas_fase8.md` §9. No app do teste interno, os logins por e-mail e senha e com Google também funcionaram (12/12/2026).
@@ -11,7 +14,7 @@ Corrigido no convite de biometria (`biometric_offer.dart`), com teste; incluído
 ## Play Console e pendências técnicas (11/12/2026) — material da loja, DNSSEC, wrangler logout e T18 no local validados pelo responsável em 11/12/2026
 - **Google Play:** conta de desenvolvedor pessoal criada e paga; app "Nordri" (`br.com.nordri.app`, Gratuito) criado. Primeiro AAB de produção (0.1.0+1) gerado e enviado ao **teste interno**; o convite de testador funcionou, mas a primeira instalação deu "Ocorreu um erro no nosso sistema" (a investigar do lado do aparelho/Play). Faltam: instalar e testar logins, configuração do app no painel, teste fechado e produção (ver `pendencias.md` §E). Verificações da conta (identidade, comerciante, telefone, aparelho) são do responsável.
 - **Material da loja:** `docs/loja_play/` (ícone 512, gráfico 1024×500, 6 capturas do celular com dados fictícios); textos conferidos contra o app em `docs/publicacao_lojas.md`.
-- **T18:** migration `20261211000100_rls_initplan.sql` (23 políticas de leitura com `(select auth.uid())`, mesma regra) aplicada **só no Supabase local**; suíte SQL, catálogo de segurança e 38 testes de integração leves passaram. Homologação e produção só com autorização.
+- **T18:** migration `20261211000100_rls_initplan.sql` (23 políticas de leitura com `(select auth.uid())`, mesma regra) aplicada **só no Supabase local**; suíte SQL, catálogo de segurança e 38 testes de integração leves passaram. Aplicada na homologação depois (conferido em 14/12/2026); aplicada em produção pelo responsável em 14/12/2026 (falta conferir o Advisor).
 - **Entrega 80:** DNSSEC conferido (validado); `npx wrangler logout` feito. Falta o ping de disponibilidade.
 - Registrado M12 (publicação Android automatizada) e M13 (anúncios/assinatura) em `pendencias.md`.
 

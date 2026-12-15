@@ -4,6 +4,7 @@ import '../categories/category_models.dart';
 import '../entries/entry_models.dart';
 import '../sync/remote_table_reader.dart';
 import '../sync/sync_models.dart';
+import 'recurrence_future.dart';
 import 'recurrence_models.dart';
 import 'recurrence_repository.dart';
 
@@ -65,11 +66,19 @@ class RemoteRecurrenceRepository implements RecurrenceRepository {
   }
 
   @override
-  Future<ScheduleFacts> scheduleFacts(EntryKind kind, String templateId) async {
+  Future<ScheduleFacts> scheduleFacts(
+    EntryKind kind,
+    String templateId,
+    CalendarDate today,
+  ) async {
     final rows = await _reader.select(
       kind.table,
       filters: [RemoteFilter.eq('recurrence_template_id', templateId)],
       orderBy: 'scheduled_for_date',
+    );
+    rows.removeWhere(
+      (r) =>
+          CalendarDate.parse(r['scheduled_for_date'] as String).isAfter(today),
     );
     if (rows.isEmpty) return const ScheduleFacts();
     final last = rows.last['scheduled_for_date'] as String;
@@ -124,12 +133,19 @@ class RemoteRecurrenceRepository implements RecurrenceRepository {
       });
 
   @override
-  Future<int> generateDue(CalendarDate today) async {
+  Future<int> generateDue(CalendarDate today) =>
+      _generate('generate_due_recurrence_occurrences', const {});
+
+  @override
+  Future<int> generateUntil(CalendarDate until) =>
+      _generate(recurrenceHorizonRpc, {'p_until': until.toIso()});
+
+  Future<int> _generate(String rpc, Map<String, dynamic> params) async {
     try {
-      final response = await _gateway.call(
-        'generate_due_recurrence_occurrences',
-        {'p_operation_id': _newId()},
-      );
+      final response = await _gateway.call(rpc, {
+        'p_operation_id': _newId(),
+        ...params,
+      });
       return ((response['income_created'] as num?) ?? 0).toInt() +
           ((response['expense_created'] as num?) ?? 0).toInt() +
           ((response['investment_created'] as num?) ?? 0).toInt();

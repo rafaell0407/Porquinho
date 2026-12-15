@@ -197,10 +197,7 @@ void main() {
       expect(find.text('Aluguel'), findsOneWidget);
       expect(find.text('- R\$ 1.800,00'), findsOneWidget);
       expect(find.text('2 lançamentos'), findsOneWidget);
-      expect(
-        find.text('Selecione um lançamento para ver os detalhes e as ações.'),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('painel-detalhe')), findsNothing);
 
       await tester.tap(find.text('Aluguel'));
       await tester.pumpAndSettle();
@@ -241,6 +238,23 @@ void main() {
       double y(String t) => tester.getTopLeft(find.text(t)).dy;
       expect(y('Internet'), lessThan(y('Aluguel')));
       expect(y('Aluguel'), lessThan(y('Mercado')));
+    });
+
+    testWidgets('com o painel aberto em tela média, a descrição continua '
+        'legível', (tester) async {
+      await service.create(expense('Aluguel do mês', 2, dueDay: 20));
+      await pump(
+        tester,
+        const TransactionsScreen(),
+        size: const Size(1023, 900),
+      );
+      expect(find.text('Categoria'), findsOneWidget);
+      await tester.tap(find.text('Aluguel do mês'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('painel-detalhe')), findsOneWidget);
+      expect(find.text('Categoria'), findsOneWidget); // só a do painel
+      expect(find.text('02/11/2026 · vence 20/11/2026'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('sem espaço para o painel fixo, a linha abre o menu de '

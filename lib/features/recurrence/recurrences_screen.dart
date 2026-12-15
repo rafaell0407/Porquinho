@@ -10,6 +10,7 @@ import '../entries/entry_models.dart';
 import '../investments/investment_models.dart';
 import '../investments/investment_providers.dart';
 import '../investments/investment_recurrence_edit_screen.dart';
+import '../entries/entry_providers.dart';
 import 'recurrence_edit_screen.dart';
 import 'recurrence_models.dart';
 import 'recurrence_providers.dart';
@@ -193,8 +194,9 @@ Future<void> confirmStopRecurrence(
     builder: (context) => AlertDialog(
       title: const Text('Parar de repetir?'),
       content: const Text(
-        'Nenhuma ocorrência nova será criada. As que já existem continuam '
-        'como estão. Não é possível retomar esta recorrência.',
+        'Nenhuma ocorrência nova será criada. As futuras ainda pendentes e '
+        'sem alteração sua são apagadas; as demais continuam como estão. '
+        'Não é possível retomar esta recorrência.',
       ),
       actions: [
         TextButton(
@@ -219,6 +221,7 @@ Future<void> confirmStopRecurrence(
     final service = await ref.read(recurrenceServiceProvider.future);
     await service.stop(template);
     ref.invalidate(recurringTemplatesProvider);
+    refreshFinanceData(ref);
   } on Object catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(e.toString())));
   }

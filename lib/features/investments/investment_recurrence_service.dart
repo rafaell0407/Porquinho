@@ -42,7 +42,7 @@ class InvestmentRecurrenceService {
         (edit.frequency == RecurrenceFrequency.monthly &&
             day != current.monthlyReferenceDay);
     if (scheduleChanged) {
-      final facts = await _repo.scheduleFacts(current.id);
+      final facts = await _repo.scheduleFacts(current.id, today);
       final floor = facts.lastScheduled == null
           ? null
           : RecurrenceCalendar.scheduleChangeFloor(facts.lastScheduled!);

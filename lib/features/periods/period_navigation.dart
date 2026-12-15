@@ -3,6 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/domain/calendar_date.dart';
 import '../../core/domain/period_calendar.dart';
+import '../../core/data_access.dart';
+import '../alerts/alert_providers.dart';
+import '../entries/entry_providers.dart';
+import '../investments/investment_providers.dart';
+import '../recurrence/recurrence_providers.dart';
 import '../sync/sync_providers.dart';
 import 'period_providers.dart';
 
@@ -54,6 +59,81 @@ final selectedPeriodProvider = FutureProvider<PeriodView?>((ref) async {
   );
 });
 
+/// Ação da seta "próximo período". Dentro do que já existe, só navega; depois
+/// do último, pergunta se o usuário quer gerar o período com as recorrências
+/// (RN057). Sem recorrência ativa não há o que gerar: a seta fica desligada.
+VoidCallback? nextPeriodAction(
+  BuildContext context,
+  WidgetRef ref,
+  PeriodView view,
+) {
+  final anchor = ref.read(periodAnchorProvider.notifier);
+  if (view.hasNext) return () => anchor.set(view.range.end);
+  final recurring =
+      (ref.watch(recurringTemplatesProvider).value?.any((t) => t.isActive) ??
+          false) ||
+      (ref.watch(investmentTemplatesProvider).value?.any((t) => t.isActive) ??
+          false);
+  if (!recurring) return null;
+  return () => _offerNextPeriod(context, ref, view);
+}
+
+Future<void> _offerNextPeriod(
+  BuildContext context,
+  WidgetRef ref,
+  PeriodView view,
+) async {
+  final next = PeriodCalendar.containing(view.config, view.range.end);
+  final last = next.end.addDays(-1);
+  final messenger = ScaffoldMessenger.of(context);
+  // A tela pode ser refeita enquanto o diálogo está aberto.
+  final container = ProviderScope.containerOf(context, listen: false);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const Key('gerar-periodo'),
+      title: const Text('Gerar o próximo período?'),
+      content: Text(
+        'O período de ${next.start.toBr()} a ${last.toBr()} ainda não existe. '
+        'Ao gerar, as recorrências são lançadas nele: despesas e '
+        'investimentos já descontam do dinheiro livre, e as receitas ficam a '
+        'confirmar.',
+      ),
+      actions: [
+        TextButton(
+          key: const Key('gerar-periodo-nao'),
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Agora não'),
+        ),
+        FilledButton(
+          key: const Key('gerar-periodo-sim'),
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('Gerar'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  try {
+    final blocked = await container.read(writeGateProvider).blockedReason();
+    if (blocked != null) {
+      messenger.showSnackBar(SnackBar(content: Text(blocked)));
+      return;
+    }
+    final service = await container.read(recurrenceServiceProvider.future);
+    await service.generateUntil(last);
+    container
+      ..invalidate(selectedPeriodProvider)
+      ..invalidate(periodEntriesProvider)
+      ..invalidate(periodInvestmentsProvider)
+      ..invalidate(periodTotalsProvider);
+    container.read(periodAnchorProvider.notifier).set(next.start);
+    await container.read(alertsRefreshProvider)();
+  } on Object catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+  }
+}
+
 /// Barra com anterior/próximo/hoje e o intervalo do período.
 class PeriodNavigator extends ConsumerWidget {
   const PeriodNavigator({super.key});
@@ -97,7 +177,7 @@ class PeriodNavigator extends ConsumerWidget {
           key: const Key('periodo-proximo'),
           tooltip: 'Próximo período',
           icon: const Icon(Icons.chevron_right),
-          onPressed: view.hasNext ? () => anchor.set(view.range.end) : null,
+          onPressed: nextPeriodAction(context, ref, view),
         ),
       ],
     );
