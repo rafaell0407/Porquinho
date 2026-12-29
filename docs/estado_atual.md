@@ -2,6 +2,9 @@
 
 **Atualizado em:** 06/12/2026 (login da Web em tela larga M10 validado; Web larga W1–W6 e Entrega 80 em andamento). Antes, 21/11/2026 (T11, T4 e Entrega 78 validados pelo responsável).
 
+## Calculadora da reserva com teclado físico (29/12/2026) — validado pelo responsável em 29/12/2026
+Na Gestão de Faturas, a calculadora "Dinheiro reservado" agora aceita o teclado do computador: números, vírgula, + − × ÷, Backspace, Delete (limpa), Enter (calcula; sem conta pendente, confirma) e Esc (fecha). O ponto comum é ignorado, por ser separador de milhar. Sem mudança de regra ou banco. Web publicada em produção em 29/12/2026 (Cloudflare, versão 08ddf102). Ainda não está em nenhum AAB.
+
 ## Gerar o próximo período (RF032, RN057) (12/12/2026) — validado pelo responsável em 14/12/2026
 A seta "próximo período" pergunta se deve gerar o período quando ele ainda não existe; alterar ou parar a recorrência atualiza os futuros intocados. Migration `20261212000100_future_periods.sql` **aplicada na homologação (conferido em 14/12/2026); aplicada na produção pelo responsável e Web publicada em 14/12/2026 (Cloudflare, versão 4f07ff6b); AAB 0.1.0+3 gerado em 14/12/2026 e enviado ao teste interno pelo responsável (falta conferir em produção)** (sem ela a geração falha e a sincronização do celular não conclui).
 

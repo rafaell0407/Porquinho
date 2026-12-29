@@ -78,6 +78,9 @@ class ReserveCalculator {
 
   BigInt? get result => _result;
   String? get error => _error;
+
+  /// Há operação digitada ainda sem `=`.
+  bool get hasPendingOperation => _result == null && _ops.isNotEmpty;
   bool get isEmpty =>
       _numbers.isEmpty || (_numbers.length == 1 && _numbers.first.isEmpty);
 
